@@ -1084,7 +1084,7 @@
                 }, 1500);
                 setTimeout(() => {
                     const fullMessage =
-                        "Dear abcxyz,\nmay god bless you and make\nthis day the happiest day\never. I hope this year brings you\na lot of happiness and success.\nMay all your dreams come true.";
+                        "Dear Ridhima,\nmay god bless you and make\nand all your dreams \ncome true. I hope this year brings you\na lot of happiness and success.\n\nHappy Birthday! 🎉🎂:";
                     messageTextDiv.innerHTML = "";
                     let index = 0;
 
@@ -1111,7 +1111,11 @@
                     messageCard.style.display = "none";
                     document.body.classList.add("shutter-close");
                     setTimeout(() => {
-                        window.location.href = "msg.html";
+                        if (window.parent !== window) {
+                            window.parent.postMessage({ type: 'finale:garden' }, '*');
+                        } else {
+                            window.location.href = "msg.html";
+                        }
                     }, 1000);
                 }, 2800);
             }

@@ -429,15 +429,12 @@
         
         // Draw scratch surface with metallic texture and "Scratch Here"
         function drawScratchSurface() {
-            // fill metallic grey base
             ctx.fillStyle = '#b5b9b2';
             ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
-            // noise particles
             for(let i = 0; i < 4000; i++) {
                 ctx.fillStyle = Math.random() > 0.6 ? '#e0e4dc' : '#8f948c';
                 ctx.fillRect(Math.random() * CANVAS_W, Math.random() * CANVAS_H, 2, 2);
             }
-            // shiny streaks
             ctx.globalCompositeOperation = 'source-over';
             ctx.beginPath();
             for(let s=0; s<200; s++) {
@@ -564,7 +561,11 @@
                     // final action: redirect to home2.html (or reload simulation)
                     setTimeout(() => {
                         // redirect (according to original spec)
-                        window.location.href = "home2.html";
+                        if (window.parent !== window) {
+                            window.parent.postMessage({ type: 'journey:gift' }, '*');
+                        } else {
+                            window.location.href = "./home2.html";
+                        }
                     }, 400);
                 }
             }, 1000);

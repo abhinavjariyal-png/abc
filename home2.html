@@ -354,10 +354,10 @@
         <source src="explode.mp3" type="audio/mpeg">
     </audio>
     <audio id="birthdaySound" preload="auto">
-        <source src="birthday.mp3" type="audio/mpeg">
+        <source src="birthday2sound.mp3" type="audio/mpeg">
     </audio>
     <audio id="fuseSound" preload="auto">
-        <source src="fuse.mp3" type="audio/mpeg">
+        <source src="beep.mp3" type="audio/mpeg">
     </audio>
 
     <script>
@@ -560,7 +560,11 @@
             
             // Redirect after explosion finishes
             setTimeout(() => {
-                window.location.href = "cake.html";
+                if (window.parent !== window) {
+                    window.parent.postMessage({ type: 'journey:finale' }, '*');
+                } else {
+                    window.location.href = "cake.html";
+                }
             }, 1800);
         }
         

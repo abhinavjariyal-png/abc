@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>A Little Cosmic Journey</title>
+    <style>
+        * { box-sizing: border-box; }
+        html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #070a18; }
+        iframe { display: block; width: 100%; height: 100%; border: 0; background: #070a18; }
+        .fade { position: fixed; inset: 0; z-index: 1; background: #070a18; opacity: 0; pointer-events: none; transition: opacity 450ms ease; }
+        .fade.active { opacity: 1; }
+        @media (prefers-reduced-motion: reduce) { .fade { transition-duration: 0ms; } }
+    </style>
+</head>
+<body>
+    <iframe id="scene" title="Birthday surprise" allow="autoplay"></iframe>
+    <div class="fade" id="fade" aria-hidden="true"></div>
+    <script>
+        (function () {
+            var scene = document.getElementById('scene');
+            var fade = document.getElementById('fade');
+            var initialScene = new URLSearchParams(window.location.search).get('choice') === 'no' ? 'no.html' : 'yes.html';
+            var changingScene = false;
+            var transition = 0;
+
+            function showScene(src) {
+                if (changingScene) return;
+                changingScene = true;
+                var currentTransition = ++transition;
+                fade.classList.add('active');
+
+                setTimeout(function () {
+                    if (currentTransition !== transition) return;
+                    var settled = false;
+                    var fallback;
+
+                    function revealScene() {
+                        if (settled || currentTransition !== transition) return;
+                        settled = true;
+                        clearTimeout(fallback);
+                        setTimeout(function () {
+                            if (currentTransition !== transition) return;
+                            fade.classList.remove('active');
+                            changingScene = false;
+                        }, 250);
+                    }
+
+                    scene.addEventListener('load', revealScene, { once: true });
+                    scene.src = src;
+                    fallback = setTimeout(revealScene, 5000);
+                }, 450);
+            }
+
+            scene.src = initialScene;
+
+            window.addEventListener('message', function (event) {
+                if (event.source !== scene.contentWindow || !event.data) return;
+                if (event.data.type === 'journey:gift') {
+                    showScene('home2.html');
+                } else if (event.data.type === 'journey:finale') {
+                    window.location.href = 'finale.html?scene=cake';
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

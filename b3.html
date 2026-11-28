@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>🎂 A Special Surprise — Happy Birthday</title>
+
+    <style>
+        /* ============================================================
+                   CSS CUSTOM PROPERTIES — THEME CONFIG
+                   ============================================================ */
+        :root {
+            --primary: #f0a6b0;
+            --primary-glow: #f0a6b060;
+            --secondary: #a18cd1;
+            --accent: #fbc2eb;
+            --gold: #f7d794;
+            --gold-glow: #f7d79440;
+            --bg-dark: #0d0d14;
+            --bg-card: rgba(255, 255, 255, 0.06);
+            --glass-border: rgba(255, 255, 255, 0.10);
+            --glass-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+            --text-primary: #f0ece6;
+            --text-secondary: #b8b0c8;
+            --font-serif: 'Georgia', 'Times New Roman', serif;
+            --font-sans: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            --radius-xl: 28px;
+            --radius-lg: 18px;
+            --radius-sm: 12px;
+            --transition: 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            --shadow-glow: 0 0 40px var(--primary-glow);
+        }
+
+        /* ============================================================
+                   RESET & BASE
+                   ============================================================ */
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        img {
+            max-width: 100%;
+            display: block;
+        }
+
+        /* ============================================================
+                   LOADING SCREEN
+                   ============================================================ */
+        #loadingScreen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: var(--bg-dark);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+        #loadingScreen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .loader-ring {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 4px solid transparent;
+            border-top-color: var(--primary);
+            border-right-color: var(--secondary);
+            animation: spin 1s linear infinite;
+            margin-bottom: 30px;
+            box-shadow: 0 0 30px var(--primary-glow);
+        }
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loader-text {
+            font-family: var(--font-serif);
+            font-size: 1.4rem;
+            color: var(--text-secondary);
+            letter-spacing: 4px;
+            animation: pulseText 2s ease-in-out infinite;
+        }
+        @keyframes pulseText {
+            0%,
+            100% {
+                opacity: 0.4;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        .loader-progress {
+            width: 200px;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 10px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+        .loader-progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        /* ============================================================
+                   LOCK SCREEN
+                   ============================================================ */
+        #lockScreen {
+            position: fixed;
+            inset: 0;
+            z-index: 9998;
+            background: var(--bg-dark);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+            padding: 20px;
+            text-align: center;
+        }
+        #lockScreen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .lock-icon {
+            font-size: 4.5rem;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-16px);
+            }
+        }
+
+        .lock-title {
+            font-family: var(--font-serif);
+            font-size: 2.4rem;
+            background: linear-gradient(135deg, var(--primary), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+        .lock-sub {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            margin-bottom: 32px;
+            letter-spacing: 2px;
+        }
+
+        .lock-btn {
+            padding: 18px 48px;
+            border: none;
+            border-radius: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #fff;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 0 40px var(--primary-glow);
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+        .lock-btn::after {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 60px;
+            background: linear-gradient(135deg, var(--gold), var(--primary), var(--secondary));
+            z-index: -1;
+            filter: blur(12px);
+            opacity: 0;
+            transition: var(--transition);
+        }
+        .lock-btn:hover::after {
+            opacity: 1;
+        }
+        .lock-btn:hover {
+            transform: scale(1.04);
+            box-shadow: 0 0 60px var(--primary-glow);
+        }
+
+        /* ============================================================
+                   MAIN APP
+                   ============================================================ */
+        #app {
+            opacity: 0;
+            transition: opacity 1.2s ease;
+        }
+        #app.visible {
+            opacity: 1;
+        }
+
+        /* ============================================================
+                   GLASS CARD COMPONENT
+                   ============================================================ */
+        .glass {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--glass-shadow);
+        }
+
+        /* ============================================================
+                   SECTION BASE
+                   ============================================================ */
+        .section {
+            padding: 80px 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+        }
+        .section-title {
+            font-family: var(--font-serif);
+            font-size: 2.6rem;
+            text-align: center;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .section-sub {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto 40px;
+        }
+
+        .divider {
+            width: 80px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            margin: 12px auto 28px;
+        }
+
+        /* ============================================================
+                   HERO SECTION
+                   ============================================================ */
+        #hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #hero::before {
+            content: '';
+            position: absolute;
+            top: -30%;
+            left: -30%;
+            width: 80%;
+            height: 80%;
+            background: radial-gradient(ellipse, var(--primary-glow), transparent 70%);
+            pointer-events: none;
+            animation: glowPulse 6s ease-in-out infinite alternate;
+        }
+        @keyframes glowPulse {
+            0% {
+                transform: scale(1);
+                opacity: 0.5;
+            }
+            100% {
+                transform: scale(1.2);
+                opacity: 1;
+            }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 6px 20px;
+            border-radius: 60px;
+            background: var(--bg-card);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--glass-border);
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .hero-title {
+            font-family: var(--font-serif);
+            font-size: clamp(2.8rem, 8vw, 5.6rem);
+            line-height: 1.1;
+            margin-bottom: 16px;
+        }
+        .hero-title .highlight {
+            background: linear-gradient(135deg, var(--gold), var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-typewriter {
+            font-size: clamp(1.1rem, 2.5vw, 1.6rem);
+            color: var(--text-secondary);
+            min-height: 3.2rem;
+            margin: 12px auto 28px;
+            max-width: 600px;
+        }
+        .hero-typewriter .cursor {
+            display: inline-block;
+            width: 3px;
+            height: 1.2em;
+            background: var(--primary);
+            margin-left: 4px;
+            vertical-align: text-bottom;
+            animation: blink 0.8s step-end infinite;
+        }
+        @keyframes blink {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0;
+            }
+        }
+
+        .hero-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 36px;
+            border-radius: 60px;
+            border: none;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #fff;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 0 30px var(--primary-glow);
+        }
+        .hero-cta:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 50px var(--primary-glow);
+        }
+
+        /* ============================================================
+                   FLOATING BALLOONS
+                   ============================================================ */
+        .balloon-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .balloon {
+            position: absolute;
+            font-size: 2.6rem;
+            opacity: 0.25;
+            animation: floatBalloon 12s ease-in-out infinite alternate;
+            user-select: none;
+        }
+        .balloon:nth-child(1) {
+            left: 5%;
+            top: 10%;
+            animation-duration: 14s;
+        }
+        .balloon:nth-child(2) {
+            right: 8%;
+            top: 5%;
+            animation-duration: 10s;
+            font-size: 3.2rem;
+        }
+        .balloon:nth-child(3) {
+            left: 15%;
+            bottom: 5%;
+            animation-duration: 16s;
+        }
+        .balloon:nth-child(4) {
+            right: 12%;
+            bottom: 8%;
+            animation-duration: 11s;
+        }
+        .balloon:nth-child(5) {
+            left: 50%;
+            top: 2%;
+            animation-duration: 13s;
+            font-size: 2rem;
+        }
+        .balloon:nth-child(6) {
+            left: 80%;
+            top: 40%;
+            animation-duration: 15s;
+        }
+        .balloon:nth-child(7) {
+            left: 20%;
+            top: 55%;
+            animation-duration: 12s;
+        }
+        .balloon:nth-child(8) {
+            right: 30%;
+            bottom: 2%;
+            animation-duration: 10s;
+        }
+
+        @keyframes floatBalloon {
+            0% {
+                transform: translateY(0) rotate(-6deg);
+            }
+            100% {
+                transform: translateY(-50px) rotate(6deg);
+            }
+        }
+
+        /* ============================================================
+                   PETALS (falling flowers)
+                   ============================================================ */
+        .petals-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+        .petal {
+            position: absolute;
+            font-size: 1.4rem;
+            opacity: 0.3;
+            animation: fallPetal linear infinite;
+            user-select: none;
+        }
+        @keyframes fallPetal {
+            0% {
+                transform: translateY(-10vh) rotate(0deg) scale(1);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.4;
+            }
+            90% {
+                opacity: 0.4;
+            }
+            100% {
+                transform: translateY(110vh) rotate(720deg) scale(0.6);
+                opacity: 0;
+            }
+        }
+
+        /* ============================================================
+                   GALLERY / CAROUSEL
+                   ============================================================ */
+        .gallery-carousel {
+            position: relative;
+            overflow: hidden;
+            border-radius: var(--radius-xl);
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+        }
+
+        .carousel-track {
+            display: flex;
+            transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .carousel-slide {
+            min-width: 100%;
+            aspect-ratio: 16/10;
+            background: var(--bg-dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+        }
+        .carousel-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: var(--radius-lg);
+        }
+        .carousel-slide .caption {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(8px);
+            padding: 10px 18px;
+            border-radius: var(--radius-sm);
+            color: #fff;
+            font-size: 0.95rem;
+            text-align: center;
+        }
+
+        .carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255, 255, 255, 0.10);
+            backdrop-filter: blur(8px);
+            color: #fff;
+            font-size: 1.4rem;
+            cursor: pointer;
+            transition: var(--transition);
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .carousel-btn:hover {
+            background: rgba(255, 255, 255, 0.20);
+            transform: translateY(-50%) scale(1.08);
+        }
+        .carousel-btn.prev {
+            left: 12px;
+        }
+        .carousel-btn.next {
+            right: 12px;
+        }
+
+        .carousel-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            padding: 16px 0 6px;
+        }
+        .carousel-dots span {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .carousel-dots span.active {
+            background: var(--primary);
+            box-shadow: 0 0 16px var(--primary-glow);
+            width: 28px;
+            border-radius: 10px;
+        }
+
+        /* Lightbox */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 9997;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(20px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            cursor: pointer;
+        }
+        .lightbox.open {
+            display: flex;
+        }
+        .lightbox img {
+            max-width: 90vw;
+            max-height: 85vh;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+            animation: fadeUp 0.4s ease;
+        }
+        .lightbox .close-lb {
+            position: absolute;
+            top: 30px;
+            right: 40px;
+            font-size: 2.4rem;
+            color: #fff;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .lightbox .close-lb:hover {
+            transform: rotate(90deg);
+            color: var(--primary);
+        }
+
+        /* ============================================================
+                   LETTER / CARD
+                   ============================================================ */
+        .letter-card {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 40px 44px;
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--glass-shadow);
+            position: relative;
+        }
+        .letter-card::before {
+            content: '✧';
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2rem;
+            color: var(--gold);
+            background: var(--bg-dark);
+            padding: 0 12px;
+        }
+        .letter-card .greeting {
+            font-family: var(--font-serif);
+            font-size: 1.8rem;
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+        .letter-card p {
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            line-height: 1.9;
+        }
+        .letter-card .signoff {
+            font-family: var(--font-serif);
+            font-size: 1.2rem;
+            color: var(--gold);
+            margin-top: 20px;
+            text-align: right;
+        }
+
+        /* ============================================================
+                   REASONS CARD STACK
+                   ============================================================ */
+        .reasons-stack {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .reason-card {
+            padding: 28px 20px;
+            background: var(--bg-card);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            text-align: center;
+            transition: var(--transition);
+            cursor: default;
+        }
+        .reason-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--primary);
+            box-shadow: 0 12px 40px var(--primary-glow);
+        }
+        .reason-card .icon {
+            font-size: 2.4rem;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .reason-card h4 {
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            margin-bottom: 4px;
+        }
+        .reason-card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* ============================================================
+                   FINAL SURPRISE — CAKE + CANDLES
+                   ============================================================ */
+        #finalSurprise {
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cake-scene {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 6px;
+            flex-wrap: wrap;
+            padding: 30px 0;
+        }
+        .candle-item {
+            font-size: 2.8rem;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            line-height: 1;
+            transition: 0.2s;
+            user-select: none;
+        }
+        .candle-item .flame {
+            font-size: 2rem;
+            transition: 0.3s;
+        }
+        .candle-item .stick {
+            font-size: 1.8rem;
+            margin-top: -6px;
+        }
+        .candle-item.blown .flame {
+            opacity: 0;
+            transform: scale(0.2);
+        }
+        .candle-item.blown .stick {
+            filter: grayscale(1);
+        }
+        .cake-emoji-big {
+            font-size: 4.8rem;
+            margin-left: 10px;
+        }
+        .cake-hint {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-style: italic;
+            margin: 6px 0 16px;
+        }
+
+        .final-message {
+            font-family: var(--font-serif);
+            font-size: clamp(1.4rem, 3vw, 2.4rem);
+            background: linear-gradient(135deg, var(--gold), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 20px 0 10px;
+        }
+
+        /* ============================================================
+                   MUSIC PLAYER
+                   ============================================================ */
+        .music-player {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 9996;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 60px;
+            padding: 10px 20px 10px 16px;
+            box-shadow: var(--glass-shadow);
+            transition: var(--transition);
+        }
+        .music-player:hover {
+            border-color: var(--primary);
+        }
+        .music-player .play-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #fff;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .music-player .play-btn:hover {
+            transform: scale(1.08);
+        }
+        .music-player input[type="range"] {
+            width: 80px;
+            height: 4px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            outline: none;
+            transition: 0.2s;
+        }
+        .music-player input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            box-shadow: 0 0 12px var(--primary-glow);
+        }
+        .music-player .vol-icon {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+        .music-player .track-name {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            max-width: 100px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* ============================================================
+                   SPARKLES / PARTICLES (Canvas)
+                   ============================================================ */
+        #particleCanvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        /* ============================================================
+                   CONFETTI + FIREWORKS (Canvas overlay)
+                   ============================================================ */
+        #effectCanvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9995;
+        }
+
+        /* ============================================================
+                   RESPONSIVE
+                   ============================================================ */
+        @media (max-width: 700px) {
+            .section {
+                padding: 50px 16px;
+            }
+            .section-title {
+                font-size: 2rem;
+            }
+            .hero-title {
+                font-size: 2.6rem;
+            }
+            .letter-card {
+                padding: 28px 20px;
+            }
+            .reasons-stack {
+                grid-template-columns: 1fr 1fr;
+            }
+            .music-player {
+                bottom: 16px;
+                right: 16px;
+                padding: 8px 14px 8px 10px;
+            }
+            .music-player input[type="range"] {
+                width: 50px;
+            }
+            .music-player .track-name {
+                max-width: 60px;
+                font-size: 0.7rem;
+            }
+            .carousel-btn {
+                width: 34px;
+                height: 34px;
+                font-size: 1rem;
+            }
+            .lock-title {
+                font-size: 1.8rem;
+            }
+            .cake-scene {
+                gap: 2px;
+            }
+            .candle-item {
+                font-size: 2rem;
+            }
+            .cake-emoji-big {
+                font-size: 3.2rem;
+            }
+        }
+
+        @media (max-width: 450px) {
+            .reasons-stack {
+                grid-template-columns: 1fr;
+            }
+            .hero-cta {
+                padding: 12px 24px;
+                font-size: 0.95rem;
+            }
+            .lock-btn {
+                padding: 14px 32px;
+                font-size: 1rem;
+            }
+        }
+
+        /* ============================================================
+                   UTILITY
+                   ============================================================ */
+        .text-gradient {
+            background: linear-gradient(135deg, var(--primary), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .mt-8 {
+            margin-top: 8px;
+        }
+        .mt-16 {
+            margin-top: 16px;
+        }
+        .mt-24 {
+            margin-top: 24px;
+        }
+        .mt-32 {
+            margin-top: 32px;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .relative {
+            position: relative;
+        }
+        .z-10 {
+            z-index: 10;
+            position: relative;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ============================================================
+    LOADING SCREEN
+    ============================================================ -->
+    <div id="loadingScreen" role="status" aria-label="Loading">
+        <div class="loader-ring"></div>
+        <div class="loader-text">A special surprise is waiting for you...</div>
+        <div class="loader-progress">
+            <div class="loader-progress-bar" id="loaderProgress"></div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    LOCK SCREEN
+    ============================================================ -->
+    <div id="lockScreen" role="dialog" aria-label="Lock screen">
+        <div class="lock-icon">🔐</div>
+        <h1 class="lock-title">A Surprise Awaits</h1>
+        <p class="lock-sub">Someone special wants to celebrate with you</p>
+        <button class="lock-btn" id="unlockBtn">✨ Open Your Surprise ✨</button>
+    </div>
+
+    <!-- ============================================================
+    MAIN APP
+    ============================================================ -->
+    <div id="app">
+
+        <!-- ===== BALLOONS ===== -->
+        <div class="balloon-container" aria-hidden="true">
+            <div class="balloon">🎈</div>
+            <div class="balloon">🎈</div>
+            <div class="balloon">🎈</div>
+            <div class="balloon">🎈</div>
+            <div class="balloon">🎈</div>
+            <div class="balloon">🎈</div>
+            <div class="balloon">🎈</div>
+            <div class="balloon">🎈</div>
+        </div>
+
+        <!-- ===== PETALS ===== -->
+        <div class="petals-container" id="petalsContainer" aria-hidden="true"></div>
+
+        <!-- ===== PARTICLES (Sparkles) ===== -->
+        <canvas id="particleCanvas" aria-hidden="true"></canvas>
+
+        <!-- ===== EFFECTS (Confetti / Fireworks) ===== -->
+        <canvas id="effectCanvas" aria-hidden="true"></canvas>
+
+        <!-- ============================================================
+        HERO SECTION
+        ============================================================ -->
+        <section id="hero" class="section">
+            <div class="hero-content">
+                <div class="hero-badge">✦ A Cinematic Celebration ✦</div>
+                <h1 class="hero-title">
+                    Happy Birthday<br />
+                    <span class="highlight" id="heroName">[RECIPIENT_NAME]</span>
+                </h1>
+                <div class="hero-typewriter" id="typewriter">
+                    <span id="typewriterText"></span><span class="cursor"></span>
+                </div>
+                <button class="hero-cta" id="exploreBtn">
+                    🎁 Begin the Celebration
+                </button>
+            </div>
+        </section>
+
+        <!-- ============================================================
+        GALLERY SECTION
+        ============================================================ -->
+        <section id="gallery" class="section">
+            <h2 class="section-title">📸 Memory Gallery</h2>
+            <div class="section-sub">A collection of beautiful moments together</div>
+            <div class="divider"></div>
+
+            <div class="gallery-carousel" id="carousel">
+                <div class="carousel-track" id="carouselTrack">
+                    <!-- slides injected by JS -->
+                </div>
+                <button class="carousel-btn prev" id="carouselPrev" aria-label="Previous">‹</button>
+                <button class="carousel-btn next" id="carouselNext" aria-label="Next">›</button>
+                <div class="carousel-dots" id="carouselDots"></div>
+            </div>
+        </section>
+
+        <!-- ============================================================
+        LETTER SECTION
+        ============================================================ -->
+        <section id="letter" class="section">
+            <h2 class="section-title">💌 A Heartfelt Letter</h2>
+            <div class="divider"></div>
+            <div class="letter-card" id="letterCard">
+                <!-- injected by JS -->
+            </div>
+        </section>
+
+        <!-- ============================================================
+        REASONS SECTION
+        ============================================================ -->
+        <section id="reasons" class="section">
+            <h2 class="section-title">✨ Reasons You're Special</h2>
+            <div class="section-sub">A few of the countless reasons we celebrate you</div>
+            <div class="divider"></div>
+            <div class="reasons-stack" id="reasonsContainer">
+                <!-- injected by JS -->
+            </div>
+        </section>
+
+        <!-- ============================================================
+        FINAL SURPRISE SECTION
+        ============================================================ -->
+        <section id="finalSurprise" class="section">
+            <h2 class="section-title">🎂 The Grand Finale</h2>
+            <div class="divider"></div>
+
+            <div class="cake-scene" id="cakeScene">
+                <!-- Candles injected by JS -->
+                <span class="cake-emoji-big">🎂</span>
+            </div>
+            <div class="cake-hint">💨 Click each flame to blow out the candles</div>
+
+            <div class="final-message" id="finalMessage">
+                May all your dreams come true, [RECIPIENT_NAME].
+            </div>
+
+            <button class="hero-cta mt-24" id="redirectBtn" style="margin:20px auto 0;">
+                🎆 Light Up the Sky
+            </button>
+        </section>
+
+        <!-- ============================================================
+        MUSIC PLAYER
+        ============================================================ -->
+        <div class="music-player" id="musicPlayer" role="toolbar" aria-label="Music player">
+            <button class="play-btn" id="playBtn" aria-label="Play music">▶</button>
+            <span class="track-name" id="trackName">🎵 Background</span>
+            <span class="vol-icon">🔊</span>
+            <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="0.5" aria-label="Volume" />
+        </div>
+
+        <!-- ============================================================
+        LIGHTBOX
+        ============================================================ -->
+        <div class="lightbox" id="lightbox" role="dialog" aria-label="Image preview">
+            <span class="close-lb" id="closeLb">✕</span>
+            <img src="" alt="Preview" id="lightboxImg" />
+        </div>
+
+    </div>
+
+    <!-- ============================================================
+    JAVASCRIPT
+    ============================================================ -->
+    <script>
+        /* ================================================================
+               CONFIGURATION — EDIT THESE VALUES
+               ================================================================ */
+        const CONFIG = {
+            // --- PERSON ---
+            name: 'Alexandra',
+            nickname: 'Alex',
+            age: 28,
+            birthdayDate: '2026-07-15',
+            relationship: 'Partner',
+            favoriteColors: ['#f0a6b0', '#a18cd1', '#f7d794'],
+            favoriteFlowers: ['Roses', 'Peonies', 'Lilies'],
+            favoriteSong: 'A Sky Full of Stars — Coldplay',
+
+            // --- MEMORIES (for letter) ---
+            memories: [
+                { year: '2019', text: 'The day we first met — you walked in and the room lit up.' },
+                { year: '2020', text: 'Late-night talks that turned strangers into best friends.' },
+                { year: '2021', text: 'Our first adventure together — a trip we will never forget.' },
+                { year: '2022', text: 'Through storms and sunshine, you never stopped believing in us.' },
+                { year: '2023', text: 'The year you taught me what true strength really looks like.' },
+            ],
+
+            // --- GALLERY IMAGES (replace filenames with your own) ---
+            gallery: [
+                { src: 'images/03.webp', caption: 'A beautiful memory ✨' },
+                { src: 'images/Screenshot 2026-06-15 072053.png', caption: 'Laughter and sunshine ☀️' },
+                { src: 'images/table.png', caption: 'Together is our favorite place 💕' },
+                { src: 'images/cake.png', caption: 'Celebrating the little things 🎈' },
+            ],
+
+            // --- REASONS ---
+            reasons: [
+                { icon: '💛', title: 'Your Kindness', text: 'You have a heart that sees the good in everyone.' },
+                { icon: '🌟', title: 'Your Strength', text: 'You face challenges with grace and courage.' },
+                { icon: '🎨', title: 'Your Creativity', text: 'You find beauty where others see the ordinary.' },
+                { icon: '😂', title: 'Your Laughter', text: 'Your laugh is contagious and makes everything better.' },
+                { icon: '📖', title: 'Your Wisdom', text: 'You give advice that changes lives.' },
+                { icon: '❤️', title: 'Your Love', text: 'You love fiercely and unconditionally.' },
+            ],
+
+            // --- MUSIC ---
+            musicFile: 'birthday2sound.mp3',
+
+            // --- HERO IMAGE (optional) ---
+            heroImage: 'images/03.webp',
+        };
+
+        /* ================================================================
+           HELPERS & DOM REFS
+           ================================================================ */
+        const $ = (sel, ctx = document) => ctx.querySelector(sel);
+        const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
+
+        const app = $('#app');
+        const loadingScreen = $('#loadingScreen');
+        const lockScreen = $('#lockScreen');
+        const loaderBar = $('#loaderProgress');
+
+        /* ================================================================
+           LOADING SEQUENCE
+           ================================================================ */
+        let loadProgress = 0;
+
+        function updateLoader(step) {
+            loadProgress = Math.min(loadProgress + step, 100);
+            loaderBar.style.width = loadProgress + '%';
+            if (loadProgress >= 100) {
+                setTimeout(() => {
+                    loadingScreen.classList.add('hidden');
+                    lockScreen.classList.remove('hidden');
+                }, 500);
+            }
+        }
+
+        function startLoading() {
+            updateLoader(10);
+            setTimeout(() => updateLoader(20), 300);
+            setTimeout(() => updateLoader(15), 600);
+            setTimeout(() => updateLoader(20), 900);
+            setTimeout(() => updateLoader(15), 1200);
+            setTimeout(() => updateLoader(20), 1500);
+            setTimeout(() => updateLoader(0), 1800);
+        }
+
+        document.addEventListener('DOMContentLoaded', startLoading);
+
+        if (window.parent !== window) {
+            setTimeout(() => {
+                if (!lockScreen.classList.contains('hidden')) {
+                    $('#unlockBtn').click();
+                }
+            }, 2400);
+        }
+
+        /* ================================================================
+           UNLOCK — Show the main site
+           ================================================================ */
+        $('#unlockBtn').addEventListener('click', function() {
+            lockScreen.classList.add('hidden');
+            app.classList.add('visible');
+
+            launchConfetti(120);
+            tryPlayMusic();
+            initParticles();
+            createPetals();
+
+            populateHero();
+            populateGallery();
+            populateLetter();
+            populateReasons();
+            populateCake();
+
+            setTimeout(() => launchConfetti(80), 800);
+            setTimeout(() => launchFireworks(6), 2000);
+
+            document.getElementById('heroName').textContent = CONFIG.name;
+            document.getElementById('finalMessage').innerHTML =
+                `May all your dreams come true, <strong>${CONFIG.name}</strong>.`;
+
+            if (window.parent !== window) {
+                startTimedSections();
+            }
+        });
+
+        function startTimedSections() {
+            const sections = ['hero', 'gallery', 'letter', 'reasons', 'finalSurprise']
+                .map(id => document.getElementById(id));
+            const durations = [7000, 15000, 12000, 10000, 15000];
+            let current = 0;
+            let galleryInterval;
+
+            function showNextSection() {
+                if (current >= sections.length) return;
+                const section = sections[current];
+                section.scrollIntoView({ behavior: current === 0 ? 'auto' : 'smooth', block: 'start' });
+
+                if (current === 1) {
+                    galleryInterval = setInterval(() => $('#carouselNext').click(), 3500);
+                } else if (galleryInterval) {
+                    clearInterval(galleryInterval);
+                    galleryInterval = null;
+                }
+
+                setTimeout(() => {
+                    current++;
+                    showNextSection();
+                }, durations[current]);
+            }
+
+            showNextSection();
+        }
+
+        /* ================================================================
+           HERO — Typewriter Effect
+           ================================================================ */
+        function populateHero() {
+            const messages = [
+                `To the one who makes life beautiful ✨`,
+                `Celebrating you, ${CONFIG.name} 🥂`,
+                `A journey of love and laughter 💕`,
+                `Today and always, you are cherished 🌹`,
+            ];
+            let idx = 0;
+            const el = $('#typewriterText');
+
+            function typeMessage() {
+                const msg = messages[idx % messages.length];
+                let charIdx = 0;
+                el.textContent = '';
+                const interval = setInterval(() => {
+                    if (charIdx < msg.length) {
+                        el.textContent += msg[charIdx];
+                        charIdx++;
+                    } else {
+                        clearInterval(interval);
+                        setTimeout(() => {
+                            idx++;
+                            el.style.transition = 'opacity 0.4s';
+                            el.style.opacity = '0';
+                            setTimeout(() => {
+                                el.style.opacity = '1';
+                                typeMessage();
+                            }, 500);
+                        }, 3000);
+                    }
+                }, 45);
+            }
+            typeMessage();
+        }
+
+        /* ================================================================
+           GALLERY — Carousel + Lightbox
+           ================================================================ */
+        let currentSlide = 0;
+        let slideCount = 0;
+
+        function populateGallery() {
+            const track = $('#carouselTrack');
+            const dots = $('#carouselDots');
+            track.innerHTML = '';
+            dots.innerHTML = '';
+
+            CONFIG.gallery.forEach((item, i) => {
+                const slide = document.createElement('div');
+                slide.className = 'carousel-slide';
+                const src = item.src || `https://picsum.photos/seed/${i}/800/500`;
+                slide.innerHTML = `
+              <img src="${src}" alt="${item.caption}" loading="lazy" data-index="${i}" />
+              <div class="caption">${item.caption}</div>
+            `;
+                track.appendChild(slide);
+
+                const dot = document.createElement('span');
+                dot.dataset.index = i;
+                if (i === 0) dot.classList.add('active');
+                dots.appendChild(dot);
+            });
+
+            slideCount = CONFIG.gallery.length;
+            updateCarousel();
+
+            $$('#carouselDots span').forEach(dot => {
+                dot.addEventListener('click', function() {
+                    currentSlide = parseInt(this.dataset.index);
+                    updateCarousel();
+                });
+            });
+
+            $$('#carouselTrack .carousel-slide img').forEach(img => {
+                img.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const lb = $('#lightbox');
+                    const lbImg = $('#lightboxImg');
+                    lbImg.src = this.src;
+                    lbImg.alt = this.alt;
+                    lb.classList.add('open');
+                });
+            });
+        }
+
+        function updateCarousel() {
+            const track = $('#carouselTrack');
+            track.style.transform = `translateX(-${currentSlide * 100}%)`;
+            $$('#carouselDots span').forEach((dot, i) => {
+                dot.classList.toggle('active', i === currentSlide);
+            });
+        }
+
+        $('#carouselPrev').addEventListener('click', () => {
+            currentSlide = (currentSlide - 1 + slideCount) % slideCount;
+            updateCarousel();
+        });
+        $('#carouselNext').addEventListener('click', () => {
+            currentSlide = (currentSlide + 1) % slideCount;
+            updateCarousel();
+        });
+
+        $('#lightbox').addEventListener('click', function(e) {
+            if (e.target === this || e.target.id === 'closeLb') {
+                this.classList.remove('open');
+            }
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') $('#lightbox').classList.remove('open');
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') $('#carouselPrev').click();
+            if (e.key === 'ArrowRight') $('#carouselNext').click();
+        });
+
+        /* ================================================================
+           LETTER
+           ================================================================ */
+        function populateLetter() {
+            const card = $('#letterCard');
+            const memoriesText = CONFIG.memories.map(m => `• ${m.text}`).join('<br />');
+            card.innerHTML = `
+            <div class="greeting">Dear ${CONFIG.name},</div>
+            <p>
+              On this special day, I wanted to take a moment to tell you just how much you mean to me.
+              Being your ${CONFIG.relationship.toLowerCase()} has been one of the greatest blessings of my life.
+            </p>
+            <p>
+              I remember the little things — the way you smile when you're lost in thought,
+              the warmth in your laugh, the kindness in your eyes. You have a way of making
+              everyone around you feel seen and loved.
+            </p>
+            <p>
+              Some of my favorite memories with you include:<br />
+              ${memoriesText}
+            </p>
+            <p>
+              As you turn ${CONFIG.age}, I hope you know that you are celebrated, cherished,
+              and deeply loved. The world is brighter because you are in it.
+            </p>
+            <p>
+              Your favorite flowers — ${CONFIG.favoriteFlowers.join(', ')} — remind me of you:
+              beautiful, resilient, and full of grace. And your favorite song,
+              "${CONFIG.favoriteSong}", plays in my heart whenever I think of you.
+            </p>
+            <div class="signoff">
+              With all my love,<br />
+              Your ${CONFIG.relationship} 💕
+            </div>
+          `;
+        }
+
+        /* ================================================================
+           REASONS
+           ================================================================ */
+        function populateReasons() {
+            const container = $('#reasonsContainer');
+            container.innerHTML = CONFIG.reasons.map(r => `
+            <div class="reason-card">
+              <span class="icon">${r.icon}</span>
+              <h4>${r.title}</h4>
+              <p>${r.text}</p>
+            </div>
+          `).join('');
+        }
+
+        /* ================================================================
+           CAKE — Interactive Candles
+           ================================================================ */
+        function populateCake() {
+            const scene = $('#cakeScene');
+            const candleCount = 8;
+            for (let i = 0; i < candleCount; i++) {
+                const candle = document.createElement('div');
+                candle.className = 'candle-item';
+                candle.dataset.idx = i;
+                candle.innerHTML = `
+              <span class="flame">🔥</span>
+              <span class="stick">🕯️</span>
+            `;
+                candle.addEventListener('click', function() {
+                    this.classList.toggle('blown');
+                    const all = $$('#cakeScene .candle-item');
+                    const blown = $$('#cakeScene .candle-item.blown');
+                    if (all.length === blown.length && all.length > 0) {
+                        launchConfetti(200);
+                        launchFireworks(12);
+                        setTimeout(() => launchConfetti(150), 800);
+                        setTimeout(() => launchFireworks(8), 1500);
+                    }
+                });
+                scene.insertBefore(candle, scene.querySelector('.cake-emoji-big'));
+            }
+        }
+
+        /* ================================================================
+           MUSIC PLAYER
+           ================================================================ */
+        let audio = null;
+        let musicReady = false;
+
+        function tryPlayMusic() {
+            try {
+                audio = new Audio(CONFIG.musicFile);
+                audio.loop = true;
+                audio.volume = parseFloat($('#volumeSlider').value);
+                audio.load();
+                musicReady = true;
+                const playPromise = audio.play();
+                if (playPromise !== undefined) {
+                    playPromise.catch(() => {});
+                }
+                $('#trackName').textContent = '🎵 ' + CONFIG.favoriteSong.substring(0, 20);
+            } catch (e) {}
+        }
+
+        $('#playBtn').addEventListener('click', function() {
+            if (!musicReady) {
+                tryPlayMusic();
+                if (!musicReady) return;
+            }
+            if (audio.paused) {
+                audio.play().catch(() => {});
+                this.textContent = '⏸';
+            } else {
+                audio.pause();
+                this.textContent = '▶';
+            }
+        });
+
+        $('#volumeSlider').addEventListener('input', function() {
+            if (audio) audio.volume = parseFloat(this.value);
+        });
+
+        if (audio) {
+            audio.addEventListener('pause', () => {
+                if (!audio.ended) $('#playBtn').textContent = '▶';
+            });
+            audio.addEventListener('play', () => {
+                $('#playBtn').textContent = '⏸';
+            });
+        }
+
+        /* ================================================================
+           FALLING PETALS
+           ================================================================ */
+        function createPetals() {
+            const container = $('#petalsContainer');
+            const petalEmojis = ['🌸', '🌹', '🌺', '🌷', '🌻', '🌼', '💮'];
+            for (let i = 0; i < 25; i++) {
+                const petal = document.createElement('div');
+                petal.className = 'petal';
+                petal.textContent = petalEmojis[Math.floor(Math.random() * petalEmojis.length)];
+                petal.style.left = Math.random() * 100 + '%';
+                petal.style.fontSize = (1 + Math.random() * 1.2) + 'rem';
+                petal.style.animationDuration = (8 + Math.random() * 12) + 's';
+                petal.style.animationDelay = (Math.random() * 10) + 's';
+                petal.style.opacity = 0.15 + Math.random() * 0.25;
+                container.appendChild(petal);
+            }
+        }
+
+        /* ================================================================
+           SPARKLES / PARTICLES (Canvas)
+           ================================================================ */
+        let particleCtx, particleW, particleH;
+        let particles = [];
+        let particleRunning = false;
+
+        function initParticles() {
+            const canvas = $('#particleCanvas');
+            particleCtx = canvas.getContext('2d');
+
+            function resizeParticles() {
+                particleW = canvas.width = window.innerWidth;
+                particleH = canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeParticles);
+            resizeParticles();
+
+            for (let i = 0; i < 60; i++) {
+                particles.push({
+                    x: Math.random() * particleW,
+                    y: Math.random() * particleH,
+                    radius: 1 + Math.random() * 2.5,
+                    speedX: (Math.random() - 0.5) * 0.4,
+                    speedY: (Math.random() - 0.5) * 0.4,
+                    opacity: 0.2 + Math.random() * 0.5,
+                    pulse: Math.random() * Math.PI * 2,
+                });
+            }
+            particleRunning = true;
+            animateParticles();
+        }
+
+        function animateParticles() {
+            if (!particleRunning) return;
+            const ctx = particleCtx;
+            ctx.clearRect(0, 0, particleW, particleH);
+
+            for (let p of particles) {
+                p.x += p.speedX;
+                p.y += p.speedY;
+                p.pulse += 0.02;
+                const alpha = p.opacity * (0.7 + 0.3 * Math.sin(p.pulse));
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(240, 166, 176, ${alpha})`;
+                ctx.shadowColor = '#f0a6b0';
+                ctx.shadowBlur = 12;
+                ctx.fill();
+
+                if (p.x < -10) p.x = particleW + 10;
+                if (p.x > particleW + 10) p.x = -10;
+                if (p.y < -10) p.y = particleH + 10;
+                if (p.y > particleH + 10) p.y = -10;
+            }
+            requestAnimationFrame(animateParticles);
+        }
+
+        /* ================================================================
+           CONFETTI + FIREWORKS (Canvas)
+           ================================================================ */
+        let effectCtx, effectW, effectH;
+        let effects = [];
+        let effectRunning = false;
+
+        function initEffectCanvas() {
+            const canvas = $('#effectCanvas');
+            effectCtx = canvas.getContext('2d');
+
+            function resizeEffects() {
+                effectW = canvas.width = window.innerWidth;
+                effectH = canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeEffects);
+            resizeEffects();
+            effectRunning = true;
+            animateEffects();
+        }
+
+        function createConfettiPiece(x, y, count = 1) {
+            const pieces = [];
+            for (let i = 0; i < count; i++) {
+                const hue = Math.random() * 360;
+                pieces.push({
+                    x: x || Math.random() * effectW,
+                    y: y || Math.random() * effectH - effectH,
+                    w: 6 + Math.random() * 8,
+                    h: 3 + Math.random() * 6,
+                    color: `hsl(${hue}, 80%, 60%)`,
+                    speedY: 2 + Math.random() * 5,
+                    speedX: (Math.random() - 0.5) * 4,
+                    rot: Math.random() * 360,
+                    rotSpeed: (Math.random() - 0.5) * 12,
+                    opacity: 0.6 + Math.random() * 0.4,
+                    life: 1,
+                    type: 'confetti',
+                });
+            }
+            return pieces;
+        }
+
+        function createFirework(x, y) {
+            const count = 40 + Math.floor(Math.random() * 40);
+            const pieces = [];
+            const hue = Math.random() * 360;
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 2 + Math.random() * 6;
+                pieces.push({
+                    x: x || Math.random() * effectW * 0.6 + effectW * 0.2,
+                    y: y || Math.random() * effectH * 0.6 + effectH * 0.1,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    radius: 2 + Math.random() * 4,
+                    color: `hsl(${hue + Math.random() * 40}, 90%, 65%)`,
+                    life: 1,
+                    decay: 0.008 + Math.random() * 0.015,
+                    type: 'firework',
+                    gravity: 0.06,
+                });
+            }
+            return pieces;
+        }
+
+        function launchConfetti(count = 100) {
+            const pieces = createConfettiPiece(null, null, count);
+            effects.push(...pieces);
+            if (!effectRunning) {
+                effectRunning = true;
+                animateEffects();
+            }
+        }
+
+        function launchFireworks(count = 3) {
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    const x = Math.random() * effectW * 0.7 + effectW * 0.15;
+                    const y = Math.random() * effectH * 0.5 + effectH * 0.1;
+                    const pieces = createFirework(x, y);
+                    effects.push(...pieces);
+                }, i * 350);
+            }
+            if (!effectRunning) {
+                effectRunning = true;
+                animateEffects();
+            }
+        }
+
+        function animateEffects() {
+            if (!effectRunning) return;
+            const ctx = effectCtx;
+            ctx.clearRect(0, 0, effectW, effectH);
+
+            for (let i = effects.length - 1; i >= 0; i--) {
+                const p = effects[i];
+                p.x += p.vx || p.speedX || 0;
+                p.y += p.vy || p.speedY || 0;
+
+                if (p.type === 'firework') {
+                    p.vy += p.gravity || 0;
+                    p.life -= p.decay || 0.01;
+                    ctx.globalAlpha = p.life;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius * p.life, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.shadowColor = p.color;
+                    ctx.shadowBlur = 16;
+                    ctx.fill();
+                } else {
+                    p.rot += p.rotSpeed || 0;
+                    p.y += p.speedY || 0;
+                    p.x += p.speedX || 0;
+                    p.life -= 0.002;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rot * Math.PI) / 180);
+                    ctx.globalAlpha = p.opacity * p.life;
+                    ctx.fillStyle = p.color;
+                    ctx.shadowColor = p.color;
+                    ctx.shadowBlur = 8;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                }
+
+                if (p.life <= 0 || p.y > effectH + 50) {
+                    effects.splice(i, 1);
+                }
+            }
+
+            if (effects.length > 0) {
+                requestAnimationFrame(animateEffects);
+            } else {
+                effectRunning = false;
+                ctx.clearRect(0, 0, effectW, effectH);
+            }
+        }
+
+        initEffectCanvas();
+
+        /* ================================================================
+           REDIRECT BUTTON — Navigate to msg.html
+           ================================================================ */
+        $('#redirectBtn').addEventListener('click', function() {
+            // Launch a final celebratory burst before redirect
+            launchFireworks(16);
+            launchConfetti(120);
+            setTimeout(() => {
+                if (window.parent !== window) {
+                    startTimedSections();
+                } else {
+                    window.location.href = 'msg.html';
+                }
+            }, 400);
+        });
+
+        /* ================================================================
+           BUTTON: Explore (scroll to gallery)
+           ================================================================ */
+        $('#exploreBtn').addEventListener('click', function() {
+            document.getElementById('gallery').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            launchConfetti(80);
+        });
+
+        /* ================================================================
+           KEYBOARD SHORTCUT: Space to unlock (if locked)
+           ================================================================ */
+        document.addEventListener('keydown', (e) => {
+            if (e.key === ' ' && !lockScreen.classList.contains('hidden')) {
+                e.preventDefault();
+                $('#unlockBtn').click();
+            }
+        });
+
+        /* ================================================================
+           CONSOLE WELCOME
+           ================================================================ */
+        console.log(`🎂 Happy Birthday ${CONFIG.name}! 🎉`);
+        console.log(`✨ This site is dedicated to you — enjoy every moment.`);
+        console.log(`📸 Replace images in images/ to personalize.`);
+        console.log(`🎵 Add your music at ${CONFIG.musicFile}`);
+    </script>
+</body>
+</html>

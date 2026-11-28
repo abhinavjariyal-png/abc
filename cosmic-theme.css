@@ -1,0 +1,225 @@
+:root {
+    color-scheme: dark;
+    --primary: #a7a0ff;
+    --primary-glow: rgba(136, 140, 255, 0.38);
+    --secondary: #6ea6e8;
+    --accent: #c3c6ff;
+    --gold: #c7c0ff;
+    --bg-dark: #070a18;
+    --bg-card: rgba(18, 24, 50, 0.72);
+    --glass-border: rgba(173, 168, 255, 0.24);
+    --text-primary: #f3f1ff;
+    --text-secondary: #c1bddb;
+    --space-ink: #070a18;
+    --space-violet: #9c8bff;
+    --space-blue: #83b9ff;
+    --space-text: #f3f1ff;
+    --space-muted: #c1bddb;
+    --space-glass: rgba(15, 20, 45, 0.76);
+    --space-border: rgba(173, 168, 255, 0.3);
+}
+
+html {
+    min-height: 100%;
+    background: var(--space-ink);
+}
+
+body {
+    color: var(--space-text);
+    background-color: var(--space-ink) !important;
+    background-image:
+        radial-gradient(1px 1px at 8% 17%, rgba(255, 255, 255, 0.78) 50%, transparent 100%),
+        radial-gradient(1px 1px at 23% 72%, rgba(190, 204, 255, 0.72) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 74% 28%, rgba(255, 255, 255, 0.8) 50%, transparent 100%),
+        radial-gradient(1px 1px at 88% 81%, rgba(190, 204, 255, 0.72) 50%, transparent 100%),
+        radial-gradient(ellipse at 16% 18%, rgba(91, 61, 157, 0.24), transparent 46%),
+        radial-gradient(ellipse at 82% 78%, rgba(34, 84, 146, 0.25), transparent 48%),
+        linear-gradient(145deg, #090a1b, #080d20 58%, #070a18) !important;
+    background-attachment: fixed;
+    overflow-x: hidden;
+}
+
+body.light-on {
+    background-color: var(--space-ink) !important;
+    background-image:
+        radial-gradient(1px 1px at 8% 17%, rgba(255, 255, 255, 0.78) 50%, transparent 100%),
+        radial-gradient(1px 1px at 23% 72%, rgba(190, 204, 255, 0.72) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 74% 28%, rgba(255, 255, 255, 0.8) 50%, transparent 100%),
+        radial-gradient(1px 1px at 88% 81%, rgba(190, 204, 255, 0.72) 50%, transparent 100%),
+        radial-gradient(ellipse at 16% 18%, rgba(91, 61, 157, 0.24), transparent 46%),
+        radial-gradient(ellipse at 82% 78%, rgba(34, 84, 146, 0.25), transparent 48%),
+        linear-gradient(145deg, #090a1b, #080d20 58%, #070a18) !important;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 38%, rgba(2, 4, 14, 0.24) 100%);
+}
+
+button,
+a {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid #c9c1ff;
+    outline-offset: 4px;
+}
+
+.glow {
+    width: min(70vw, 500px) !important;
+    height: min(70vw, 500px) !important;
+    background: radial-gradient(circle, rgba(91, 105, 230, 0.36), transparent 70%) !important;
+}
+
+.title {
+    color: #e8e7ff !important;
+    text-shadow: 0 0 24px rgba(139, 151, 255, 0.38) !important;
+}
+
+.turn-on-btn,
+.blow-button {
+    color: #f6f5ff !important;
+    background: linear-gradient(135deg, #7775d7, #477eae) !important;
+    border: 1px solid rgba(208, 211, 255, 0.42) !important;
+    box-shadow: 0 8px 26px rgba(79, 91, 190, 0.3) !important;
+}
+
+.flowers {
+    overflow: hidden;
+    overflow: clip;
+}
+
+.tulip-petal {
+    background: linear-gradient(180deg, #e0ddff 0%, #a396ff 42%, #656bc4 100%) !important;
+    box-shadow: inset 0 0 2vmin rgba(255, 255, 255, 0.24), 0 0 2vmin rgba(141, 147, 255, 0.3) !important;
+}
+
+.night {
+    background-image:
+        radial-gradient(1px 1px at 8% 17%, rgba(255, 255, 255, 0.55) 50%, transparent 100%),
+        radial-gradient(1px 1px at 23% 72%, rgba(190, 204, 255, 0.52) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 74% 28%, rgba(255, 255, 255, 0.58) 50%, transparent 100%),
+        radial-gradient(ellipse at 50% 30%, rgba(68, 61, 141, 0.18), transparent 58%),
+        linear-gradient(145deg, rgba(8, 10, 28, 0.94), rgba(7, 11, 25, 0.92)) !important;
+}
+
+#loadingScreen,
+#lockScreen {
+    background-color: var(--space-ink) !important;
+    background-image:
+        radial-gradient(1px 1px at 12% 20%, rgba(255, 255, 255, 0.7) 50%, transparent 100%),
+        radial-gradient(1px 1px at 78% 68%, rgba(190, 204, 255, 0.7) 50%, transparent 100%),
+        radial-gradient(ellipse at 50% 50%, rgba(74, 57, 143, 0.24), transparent 58%),
+        linear-gradient(145deg, #090a1b, #080d20 58%, #070a18) !important;
+}
+
+.content .title,
+.content .message {
+    color: #e8e7ff;
+    text-shadow: 0 0 24px rgba(139, 151, 255, 0.38);
+}
+
+.content .subtitle,
+.content .cosmic-line,
+.hint {
+    color: var(--space-muted);
+}
+
+.scratch-card {
+    background: #11152b !important;
+    box-shadow: 0 25px 48px rgba(0, 0, 0, 0.46), 0 0 0 1px var(--space-border), 0 0 42px rgba(111, 104, 214, 0.16) !important;
+}
+
+.secret-message {
+    background: linear-gradient(145deg, #11172f, #17162e) !important;
+    color: var(--space-text);
+    box-shadow: inset 0 0 35px rgba(139, 151, 255, 0.08) !important;
+}
+
+.secret-message h3 {
+    color: #d7d2ff !important;
+}
+
+.secret-message p {
+    color: #d5d9f4 !important;
+    background: rgba(102, 111, 177, 0.18) !important;
+}
+
+.countdown-box {
+    background: linear-gradient(145deg, #151a36, #202047) !important;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--space-border) !important;
+}
+
+.countdown-number {
+    color: #e1dcff !important;
+    text-shadow: 0 0 24px rgba(139, 151, 255, 0.48) !important;
+}
+
+.countdown-text {
+    color: #d8d5f1 !important;
+}
+
+.bunting .letter-card {
+    color: #f1efff !important;
+    background: rgba(24, 30, 59, 0.9) !important;
+    border-bottom-color: #9d91ff !important;
+    box-shadow: 0 6px 20px rgba(7, 10, 24, 0.48), inset 0 1px rgba(255, 255, 255, 0.12) !important;
+}
+
+.bunting .letter-card::before {
+    color: #bcb3ff !important;
+}
+
+.message-card .card-front,
+.message-card .card-back {
+    color: var(--space-text) !important;
+    background: linear-gradient(145deg, #151a36, #202047) !important;
+    border-color: var(--space-border) !important;
+}
+
+.message-card .card-back .message-text {
+    color: #eceaff !important;
+}
+
+.thankyou-card {
+    background: linear-gradient(145deg, rgba(37, 39, 82, 0.88), rgba(17, 26, 55, 0.88)) !important;
+    border-color: rgba(173, 168, 255, 0.32) !important;
+    box-shadow: 0 0 80px 18px rgba(92, 102, 218, 0.16), inset 0 0 60px 10px rgba(153, 170, 255, 0.05) !important;
+}
+
+.thankyou-card h1 {
+    background: linear-gradient(135deg, #f3f1ff, #aaa4ff 48%, #a6d0ff) !important;
+}
+
+.thankyou-card .sub,
+.thankyou-card p {
+    color: rgba(232, 233, 255, 0.82) !important;
+}
+
+.wish-button {
+    background: linear-gradient(145deg, rgba(89, 93, 179, 0.42), rgba(51, 104, 168, 0.32)) !important;
+    border-color: rgba(182, 190, 255, 0.45) !important;
+    box-shadow: 0 0 48px 12px rgba(103, 116, 232, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+}
+
+.balloon-container {
+    opacity: 0.5;
+    filter: hue-rotate(35deg);
+}
+
+@media (max-width: 600px) {
+    body {
+        background-attachment: scroll;
+    }
+
+    .content {
+        padding-left: max(16px, env(safe-area-inset-left));
+        padding-right: max(16px, env(safe-area-inset-right));
+    }
+}
