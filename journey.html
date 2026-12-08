@@ -56,9 +56,7 @@
 
             window.addEventListener('message', function (event) {
                 if (event.source !== scene.contentWindow || !event.data) return;
-                if (event.data.type === 'journey:gift') {
-                    showScene('home2.html');
-                } else if (event.data.type === 'journey:finale') {
+                if (event.data.type === 'journey:finale') {
                     window.location.href = 'finale.html?scene=cake';
                 }
             });

@@ -44,6 +44,64 @@
             visibility: hidden;
         }
 
+        .music-prompt {
+            position: fixed;
+            inset: 0;
+            z-index: 300;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: rgba(5, 5, 12, 0.96);
+            text-align: center;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .music-prompt.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .music-prompt-content {
+            width: min(100%, 440px);
+        }
+
+        .music-prompt h1 {
+            color: #ffefc0;
+            font-size: clamp(1.8rem, 7vw, 2.8rem);
+            margin-bottom: 12px;
+        }
+
+        .music-prompt p {
+            color: rgba(255, 239, 192, 0.8);
+            font-size: 1.1rem;
+            margin-bottom: 24px;
+        }
+
+        .music-start-button {
+            border: 1px solid rgba(255, 220, 150, 0.75);
+            border-radius: 60px;
+            padding: 15px 32px;
+            color: #271b0a;
+            background: linear-gradient(145deg, #ffe6a3, #ffb347);
+            box-shadow: 0 0 30px rgba(255, 190, 80, 0.28);
+            font: 600 1.1rem 'Playfair Display', 'Segoe UI', serif;
+            cursor: pointer;
+        }
+
+        .music-start-button:disabled {
+            cursor: wait;
+            opacity: 0.75;
+        }
+
+        .music-prompt .music-error {
+            min-height: 1.5em;
+            margin: 16px 0 0;
+            color: #ffd2d2;
+            font-size: 0.95rem;
+        }
+
         .celebration-container {
             position: relative;
             width: 100%;
@@ -875,6 +933,15 @@
 
     <div class="initial-black" id="blackScreen"></div>
 
+    <div class="music-prompt" id="musicPrompt" role="dialog" aria-modal="true" aria-labelledby="musicPromptTitle">
+        <div class="music-prompt-content">
+            <h1 id="musicPromptTitle">Ready to celebrate?</h1>
+            <p>Tap below to start the birthday music.</p>
+            <button class="music-start-button" id="musicStartButton" type="button">▶ Start celebration</button>
+            <p class="music-error" id="musicError" role="status" aria-live="polite"></p>
+        </div>
+    </div>
+
     <div class="celebration-container" id="celebrationContainer">
         <div class="thread-line" id="threadLine"></div>
 
@@ -958,8 +1025,17 @@
             const turnOnSound = document.getElementById('turnOnAudio');
             const birthdayMusic = document.getElementById('birthdaySong');
             const blowSound = document.getElementById('blowAudioEffect');
+            const musicPrompt = document.getElementById('musicPrompt');
+            const musicStartButton = document.getElementById('musicStartButton');
+            const musicError = document.getElementById('musicError');
 
             let celebrationTriggered = false;
+
+            function startBirthdayMusic() {
+                birthdayMusic.loop = true;
+                birthdayMusic.currentTime = 0;
+                return birthdayMusic.play();
+            }
 
             // --- effects ---
             function createSparkleBurst(x, y) {
@@ -1084,7 +1160,7 @@
                 }, 1500);
                 setTimeout(() => {
                     const fullMessage =
-                        "Dear Ridhima,\nmay god bless you and make\nand all your dreams \ncome true. I hope this year brings you\na lot of happiness and success.\n\nHappy Birthday! 🎉🎂:";
+                        "Dear Ridhima,\nmay god bless you and make \nall your dreams come true.\nI hope this year brings you\na lot of happiness and success.\n\nHappy Birthday! 🎉🎂:";
                     messageTextDiv.innerHTML = "";
                     let index = 0;
 
@@ -1168,18 +1244,6 @@
 
             // --- sequence starter (like original, but without timer) ---
             function startCelebration() {
-                // turn‑on sound
-                if (turnOnSound) {
-                    turnOnSound.currentTime = 0;
-                    turnOnSound.play().catch(() => {});
-                }
-                // birthday music starts
-                if (birthdayMusic) {
-                    birthdayMusic.loop = true;
-                    birthdayMusic.currentTime = 0;
-                    birthdayMusic.play().catch(() => {});
-                }
-
                 if (blackScreen) blackScreen.classList.add('hide');
 
                 // 500ms: container & thread line
@@ -1217,8 +1281,34 @@
             birthdayMusic.load();
             blowSound.load();
 
-            // start the whole thing after 2s pause
-            setTimeout(startCelebration, 2000);
+            musicStartButton.addEventListener('click', function() {
+                musicStartButton.disabled = true;
+                musicError.textContent = '';
+
+                let playback;
+                try {
+                    playback = startBirthdayMusic();
+                } catch (error) {
+                    musicStartButton.disabled = false;
+                    musicError.textContent = 'Music could not start. Please try again.';
+                    console.warn('Birthday music could not start:', error);
+                    return;
+                }
+
+                Promise.resolve(playback).then(() => {
+                    musicPrompt.classList.add('hidden');
+                    turnOnSound.currentTime = 0;
+                    turnOnSound.play().catch(error => {
+                        console.warn('Turn-on sound could not start:', error);
+                    });
+                    setTimeout(startCelebration, 2000);
+                }).catch(error => {
+                    musicStartButton.disabled = false;
+                    musicError.textContent = 'Music could not start. Please try again.';
+                    console.warn('Birthday music could not start:', error);
+                });
+            });
+
 
         })();
     </script>

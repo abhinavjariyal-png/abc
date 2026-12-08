@@ -558,13 +558,12 @@
                     countNumSpan.innerText = "1";
                     // final beep before redirect
                     playBeep('count');
-                    // final action: redirect to home2.html (or reload simulation)
+                    // Continue directly to the cake after the scratch-card countdown.
                     setTimeout(() => {
-                        // redirect (according to original spec)
                         if (window.parent !== window) {
-                            window.parent.postMessage({ type: 'journey:gift' }, '*');
+                            window.parent.postMessage({ type: 'journey:finale' }, '*');
                         } else {
-                            window.location.href = "./home2.html";
+                            window.location.href = "./cake.html";
                         }
                     }, 400);
                 }
