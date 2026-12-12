@@ -1347,6 +1347,14 @@
                             const tyOverlay = document.getElementById('thankyouOverlay');
                             if (tyOverlay) {
                                 tyOverlay.classList.add('visible');
+
+                                setTimeout(() => {
+                                    if (window.parent !== window) {
+                                        window.parent.postMessage({ type: 'finale:portrait' }, '*');
+                                    } else {
+                                        window.location.href = 'portrait_loop.html';
+                                    }
+                                }, 3500);
                             }
                         }, 8000); // 8 seconds from soil line completion
 
