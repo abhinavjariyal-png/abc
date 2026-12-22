@@ -527,9 +527,6 @@ body::after{content:'';position:fixed;inset:-50%;z-index:1101;pointer-events:non
 </style>
 
 <style id="motion">
-.bar{position:fixed;left:0;right:0;height:6vh;background:#000;z-index:1090;pointer-events:none;transition:height 1.6s cubic-bezier(.7,0,.2,1)}
-.bar.t{top:0}.bar.b{bottom:0}
-.story .bar{height:9vh}
 .veil{position:fixed;inset:0;background:#000;z-index:1095;pointer-events:none;animation:lift 2.2s ease forwards}
 @keyframes lift{to{opacity:0;visibility:hidden}}
 .veil.out{animation:fall 1.3s .3s ease both}
@@ -825,7 +822,7 @@ window.openLetter=function(){
 <script id="motion-js">
 (function(){
 function add(c,parent){var d=document.createElement('div');d.className=c;(parent||document.body).appendChild(d);return d}
-add('bar t');add('bar b');add('veil');add('flare');add('rays',document.querySelector('.space'));
+add('veil');add('flare');add('rays',document.querySelector('.space'));
 var reveal=window.revealSurprise;
 window.revealSurprise=function(){document.body.classList.add('story');reveal()};
 var going=false;
