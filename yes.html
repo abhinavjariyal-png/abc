@@ -303,6 +303,43 @@
                 font-size: 1.8rem;
             }
         }
+    
+        /* ---------- added transitions and animation ---------- */
+        body { animation: pageIn 0.9s ease both; transition: opacity 0.4s ease; }
+        body.leaving { opacity: 0; }
+        @keyframes pageIn { from { opacity: 0; } }
+        .content > *, .hint, .restart-btn { animation: riseIn 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+        .content > :nth-child(2) { animation-delay: 0.15s; }
+        .content > :nth-child(3) { animation-delay: 0.3s; }
+        .content > :nth-child(4) { animation-delay: 0.45s; }
+        .content > :nth-child(5) { animation-delay: 0.6s; }
+        .hint { animation-delay: 0.85s; }
+        .restart-btn { animation-delay: 1s; }
+        @keyframes riseIn { from { opacity: 0; translate: 0 24px; } }
+        .title { animation: riseIn 0.9s both, titleGlow 3s ease-in-out 1s infinite; }
+        @keyframes titleGlow { 50% { text-shadow: 0 0 36px #ff4d6d, 0 0 60px rgba(255,180,120,0.6); } }
+        .hearts { animation: riseIn 0.9s 0.3s both, floaty 3s ease-in-out 1.2s infinite; }
+        @keyframes floaty { 50% { transform: translateY(-7px); } }
+        .scratch-card { animation: cardFloat 4s ease-in-out 1.2s infinite; }
+        @keyframes cardFloat { 50% { translate: 0 -8px; } }
+        .scratch-card.revealed .secret-message > * { animation: popIn 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+        .scratch-card.revealed .secret-message > :nth-child(2) { animation-delay: 0.15s; }
+        .scratch-card.revealed .secret-message > :nth-child(3) { animation-delay: 0.3s; }
+        .scratch-card.revealed .secret-message > :nth-child(4) { animation-delay: 0.45s; }
+        @keyframes popIn { from { opacity: 0; scale: 0.6; } }
+        .restart-btn:hover { scale: 1.12; }
+        .restart-btn { transition: transform 0.2s ease, scale 0.3s ease; }
+        .countdown-number.tick { animation: popIn 0.6s cubic-bezier(0.3, 1.5, 0.5, 1); }
+        .confetti { position: fixed; width: 8px; height: 12px; pointer-events: none; z-index: 150; }
+
+        /* smaller scratch card on phones */
+        @media (max-width: 550px) {
+            .scratch-card { width: 76%; max-width: 290px; border-radius: 20px; }
+            .secret-message { padding: 10px; }
+            .secret-message p { font-size: 0.85rem; padding: 3px 10px; }
+            .secret-message .gift-emoji { font-size: 2rem; margin-top: 4px; }
+        }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
     </style>
 </head>
 <body>
@@ -511,7 +548,7 @@
                 // once canvas hidden, secret message fully visible
                 // start countdown with sound & timer
                 startCountdownAndSound();
-            }, 600);
+            }, 1800);
         }
         
         // TIMER + SOUND EFFECT (when scratch revealed)
@@ -560,7 +597,8 @@
                     playBeep('count');
                     // Continue directly to the cake after the scratch-card countdown.
                     setTimeout(() => {
-                        if (window.parent !== window) {
+                        document.body.classList.add('leaving');
+                            if (window.parent !== window) {
                             window.parent.postMessage({ type: 'journey:finale' }, '*');
                         } else {
                             window.location.href = "./cake.html";
@@ -693,6 +731,38 @@
         // Beep sound integrated with countdown.
         // Also adding a special effect: if canvas is fully revealed, start countdown.
     })();
+</script>
+<script>
+(function () {
+    const card = document.getElementById('scratchCard'), canvas = document.getElementById('scratchCanvas');
+    const num = document.getElementById('countdownNumber');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // when the foil fades away: animate the message and release confetti
+    new MutationObserver(function (_, watcher) {
+        if (canvas.style.opacity !== '0') return;
+        watcher.disconnect();
+        card.classList.add('revealed');
+        if (calm) return;
+        const r = card.getBoundingClientRect(), colors = ['#ff5e7e', '#ffd166', '#ffecb3', '#ff9f68'];
+        for (let i = 0; i < 60; i++) {
+            const bit = document.createElement('i');
+            bit.className = 'confetti';
+            bit.style.cssText = 'left:' + (r.left + r.width / 2) + 'px;top:' + (r.top + r.height / 2) + 'px;background:' + colors[i % 4];
+            document.body.appendChild(bit);
+            const x = (Math.random() - 0.5) * 360, y = -60 - Math.random() * 220;
+            bit.animate([
+                { transform: 'none', opacity: 1 },
+                { transform: `translate(${x}px, ${y}px) rotate(300deg)`, opacity: 1, offset: 0.45 },
+                { transform: `translate(${x * 1.25}px, ${y + 320}px) rotate(700deg)`, opacity: 0 }
+            ], { duration: 1500 + Math.random() * 600, easing: 'ease-out', fill: 'forwards' }).onfinish = () => bit.remove();
+        }
+    }).observe(canvas, { attributes: true });
+    // bounce each countdown number
+    new MutationObserver(function () {
+        num.classList.remove('tick'); void num.offsetWidth; num.classList.add('tick');
+    }).observe(num, { childList: true });
+    addEventListener('pageshow', () => document.body.classList.remove('leaving'));
+})();
 </script>
 </body>
 </html>

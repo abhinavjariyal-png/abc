@@ -1,85 +1,120 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Oh No!</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Cormorant+Garamond:wght@400;600&display=swap');
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { min-height: 100vh; background: linear-gradient(135deg, #1a0505 0%, #2d0a0a 50%, #1a0000 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: 'Cormorant Garamond', serif; overflow: hidden; position: relative; }
-        
-        .star-bg { position: absolute; font-size: 15px; color: #c0c0c0; opacity: 0; z-index: 1; }
-        .star-glow-max { animation: twinkleMax 3s ease-in-out infinite; text-shadow: 0 0 15px #ffffff, 0 0 30px #d4d4d4, 0 0 50px #a8a8a8; }
-        .star-glow-normal { animation: twinkleNormal 3.5s ease-in-out infinite; text-shadow: 0 0 8px #d4d4d4, 0 0 15px #909090; }
-        @keyframes twinkleMax { 0%, 100% { opacity: 0.3; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.1); } }
-        @keyframes twinkleNormal { 0%, 100% { opacity: 0.25; transform: scale(0.8); } 50% { opacity: 0.7; transform: scale(1); } }
-        
-        .glow { position: absolute; width: 500px; height: 500px; background: radial-gradient(circle, rgba(255,0,0,0.4) 0%, transparent 70%); border-radius: 50%; animation: glowPulse 3s ease-in-out infinite; }
-        @keyframes glowPulse { 0%, 100% { transform: scale(1); opacity: 0.6; } 50% { transform: scale(1.3); opacity: 1; } }
-        
-        .content { z-index: 10; text-align: center; padding: 40px; }
-        .title { font-family: 'Playfair Display', serif; font-size: 3.5rem; color: #ff4d6d; margin-bottom: 15px; text-shadow: 0 0 40px rgba(255,77,109,0.9); }
-        .message { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: #ffb3c1; margin-bottom: 20px; font-style: italic; }
-        
-        .emoji { font-size: 6rem; animation: cryShake 2s ease-in-out infinite; }
-        @keyframes cryShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px) rotate(-5deg); } 75% { transform: translateX(5px) rotate(5deg); } }
-        
-        .yes-btn { background: linear-gradient(135deg, #4169e1, #2850c8); color: white; border: none; padding: 20px 60px; font-size: 1.5rem; font-family: 'Playfair Display', serif; letter-spacing: 3px; border-radius: 50px; cursor: pointer; margin-top: 30px; }
-        .yes-btn:hover { transform: scale(1.05); box-shadow: 0 0 30px rgba(65,105,225,0.5); }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oh No!</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;min-height:100dvh;display:grid;place-items:center;overflow:hidden;padding:24px;text-align:center;
+ font-family:'Cormorant Garamond',serif;color:#ffd9df;background:radial-gradient(circle at 50% 38%,#4a0d1c,#1d040b 55%,#0b0104)}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;transition:opacity .6s,transform .6s}
+main>*{animation:rise 1.1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(22px);filter:blur(8px)}}
+.face{width:min(190px,48vw);margin:0 auto 18px}
+.face svg{width:100%;overflow:visible;animation:float 4s ease-in-out infinite;filter:drop-shadow(0 18px 34px #ff3d6666)}
+@keyframes float{50%{transform:translateY(-10px) rotate(2deg)}}
+.tear{fill:#8fd3ff;opacity:0;animation:tear 2.4s ease-in infinite}
+.tear+.tear{animation-delay:1.2s}
+@keyframes tear{15%{opacity:1;transform:translateY(0)}85%{opacity:.9}100%{opacity:0;transform:translateY(62px)}}
+#eyes{transition:transform .25s ease-out}
+h1{font-size:clamp(3.6rem,13vw,6rem);font-weight:600;line-height:1;color:#fff0f2;text-shadow:0 0 36px #ff4d6daa;animation-delay:.2s}
+p{font-size:clamp(1.5rem,5vw,2rem);font-style:italic;line-height:1.4;animation-delay:.45s}
+p+p{color:#ff9fb0;animation-delay:.65s}
+.wrap{margin-top:34px;animation-delay:.9s}
+button{position:relative;overflow:hidden;cursor:pointer;border:1px solid #ffffff55;border-radius:99px;padding:15px 68px;
+ font:600 1.6rem 'Cormorant Garamond',serif;color:#fff;background:linear-gradient(135deg,#5b82ff,#2a49c4);
+ box-shadow:0 10px 34px #4169e166;transition:transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .35s}
+button::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#ffffff66 50%,transparent 65%);transform:translateX(-100%);animation:shine 3.2s ease-in-out infinite}
+@keyframes shine{55%,100%{transform:translateX(100%)}}
+button:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 16px 46px #4169e1aa}
+button:active{transform:scale(.96)}
+button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+#veil{position:fixed;inset:0;z-index:5;pointer-events:none;background:radial-gradient(circle,#ff8fa8,#8e1538);clip-path:circle(0 at var(--x,50%) var(--y,50%));transition:clip-path .8s cubic-bezier(.7,0,.2,1)}
+.go main{opacity:0;transform:scale(.94)}
+.go #veil{clip-path:circle(150% at var(--x) var(--y))}
+@media (prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-    <div class="glow"></div>
-    <div id="stars"></div>
-    
-    <div class="content">
-        <div class="title">Ohhh!</div>
-        <div class="emoji">😢</div>
-        <div class="message">you clicked no</div>
-        <div class="message">please click yes</div>
-        <button class="yes-btn" onclick="goToYes()">✓ Yes</button>
-    </div>
-    
-    <script>
-        var silverStars = ['✦', '✧'];
-        var starCount = 0;
-        var maxStars = 20;
-        
-        function createMaxGlowStar() {
-            if (starCount >= maxStars) return;
-            var star = document.createElement('div');
-            star.className = 'star-bg star-glow-max';
-            star.textContent = silverStars[0];
-            star.style.left = Math.random() * 92 + 4 + 'vw';
-            star.style.top = Math.random() * 85 + 5 + 'vh';
-            star.style.fontSize = (Math.random() * 5 + 13) + 'px';
-            document.getElementById('stars').appendChild(star);
-            starCount++;
-            setTimeout(function() { star.remove(); starCount--; }, 3500);
-        }
-        
-        function createNormalGlowStar() {
-            if (starCount >= maxStars) return;
-            var star = document.createElement('div');
-            star.className = 'star-bg star-glow-normal';
-            star.textContent = silverStars[1];
-            star.style.left = Math.random() * 92 + 4 + 'vw';
-            star.style.top = Math.random() * 85 + 5 + 'vh';
-            star.style.fontSize = (Math.random() * 4 + 11) + 'px';
-            document.getElementById('stars').appendChild(star);
-            starCount++;
-            setTimeout(function() { star.remove(); starCount--; }, 4000);
-        }
-        
-        for (var i = 0; i < 10; i++) { setTimeout(createMaxGlowStar, i * 200); }
-        for (var j = 0; j < 10; j++) { setTimeout(createNormalGlowStar, j * 200); }
-        setInterval(createMaxGlowStar, 600);
-        setInterval(createNormalGlowStar, 600);
-        
-        function goToYes() {
-            window.location.href = 'yes.html';
-        }
-    </script>
+<canvas id="sky"></canvas>
+<main>
+ <div class="face">
+  <svg viewBox="0 0 200 200" role="img" aria-label="Crying face">
+   <defs><radialGradient id="skin" cx="38%" cy="30%" r="75%"><stop stop-color="#fff0b0"/><stop offset=".55" stop-color="#ffc94a"/><stop offset="1" stop-color="#e8842c"/></radialGradient></defs>
+   <circle cx="100" cy="100" r="90" fill="url(#skin)"/>
+   <path d="M48 70Q65 68 80 54M152 70Q135 68 120 54" fill="none" stroke="#6b3214" stroke-width="6" stroke-linecap="round"/>
+   <g id="eyes" fill="#3d1a0a"><ellipse cx="68" cy="94" rx="13" ry="17"/><ellipse cx="132" cy="94" rx="13" ry="17"/><g fill="#fff"><circle cx="73" cy="87" r="5"/><circle cx="137" cy="87" r="5"/><circle cx="64" cy="102" r="2.5"/><circle cx="128" cy="102" r="2.5"/></g></g>
+   <path d="M74 150Q100 126 126 150" fill="none" stroke="#6b3214" stroke-width="7" stroke-linecap="round"/>
+   <path class="tear" d="M60 110q-13 19 0 24q13-5 0-24"/><path class="tear" d="M140 110q-13 19 0 24q13-5 0-24"/>
+  </svg>
+ </div>
+ <h1>Ohhh!</h1>
+ <p>you clicked no</p>
+ <p>please click yes</p>
+ <div class="wrap"><button id="yes">✓ Yes</button></div>
+</main>
+<div id="veil"></div>
+<script>
+const c = document.getElementById('sky'), x = c.getContext('2d');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let w, h;
+function size() {
+  const d = Math.min(devicePixelRatio || 1, 2);
+  w = innerWidth; h = innerHeight; c.width = w * d; c.height = h * d; x.setTransform(d, 0, 0, d, 0, 0);
+  if (still) draw(0);
+}
+const make = (n, f) => Array.from({ length: n }, f), R = Math.random;
+const stars = make(45, () => ({ x: R(), y: R(), r: R() * 1.4 + .4, p: R() * 7 }));
+const petals = make(22, () => ({ x: R(), y: R(), s: R() * 7 + 5, v: R() * .03 + .02, p: R() * 7 }));
+function draw(ms) {
+  const t = ms / 1000;
+  x.clearRect(0, 0, w, h);
+  for (const s of stars) {
+    x.globalAlpha = .25 + .65 * Math.abs(Math.sin(t * .8 + s.p));
+    x.fillStyle = '#fff';
+    x.beginPath(); x.arc(s.x * w, s.y * h, s.r, 0, 7); x.fill();
+  }
+  x.fillStyle = '#e8486a';
+  for (const p of petals) {
+    const y = ((p.y + t * p.v) % 1) * (h + 60) - 30;
+    x.save();
+    x.translate(p.x * w + Math.sin(t * .6 + p.p) * 40, y);
+    x.rotate(Math.sin(t * .7 + p.p) * 1.4);
+    x.scale(1, .35 + .6 * Math.abs(Math.sin(t + p.p)));
+    x.globalAlpha = .5;
+    x.beginPath();
+    x.moveTo(0, -p.s);
+    x.bezierCurveTo(p.s * 1.2, -p.s * .5, p.s * .7, p.s, 0, p.s);
+    x.bezierCurveTo(-p.s * .7, p.s, -p.s * 1.2, -p.s * .5, 0, -p.s);
+    x.fill();
+    x.restore();
+  }
+  if (!still) requestAnimationFrame(draw);
+}
+addEventListener('resize', size);
+size();
+if (!still) requestAnimationFrame(draw);
+
+const eyes = document.getElementById('eyes');
+addEventListener('pointermove', e => {
+  const r = eyes.ownerSVGElement.getBoundingClientRect();
+  const dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2;
+  const k = Math.min(7, Math.hypot(dx, dy) / 30) / (Math.hypot(dx, dy) || 1);
+  eyes.style.transform = `translate(${dx * k}px, ${dy * k}px)`;
+});
+
+document.getElementById('yes').addEventListener('click', e => {
+  const r = e.currentTarget.getBoundingClientRect();
+  document.body.style.setProperty('--x', r.left + r.width / 2 + 'px');
+  document.body.style.setProperty('--y', r.top + r.height / 2 + 'px');
+  document.body.classList.add('go');
+  setTimeout(() => location.href = 'yes.html', still ? 0 : 850);
+});
+// reset the transition if the visitor comes back with the Back button
+addEventListener('pageshow', () => document.body.classList.remove('go'));
+</script>
 </body>
 </html>

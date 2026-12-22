@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet" />
     <title>Happy Birthday Celebration</title>
     <style>
         * {
@@ -13,11 +14,17 @@
             -webkit-tap-highlight-color: transparent;
         }
 
+        html,
         body {
-            min-height: 100vh;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            overscroll-behavior: none;
+        }
+
+        body {
             background: #0a0a0a;
             font-family: 'Playfair Display', 'Segoe UI', serif;
-            overflow-x: hidden;
             position: relative;
             transition: background 1s ease;
         }
@@ -103,9 +110,11 @@
         }
 
         .celebration-container {
-            position: relative;
+            position: fixed;
+            inset: 0;
             width: 100%;
-            min-height: 100vh;
+            height: 100%;
+            overflow: hidden;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -927,6 +936,34 @@
                 font-size: 1.2rem;
             }
         }
+    
+        /* PC / wide screens only: fit everything to the window height */
+        @media (min-width: 701px) {
+            .cake-img { width: auto; max-width: min(90vw, 800px); max-height: max(180px, calc((92vh - 290px) / 1.12)); }
+            .flame-only { width: 7%; min-width: 0; max-width: 70px; }
+        }
+        @media (min-width: 701px) and (max-height: 700px) {
+            .bunting { top: 12px; }
+            .bunting .letter-card { width: 36px; height: 44px; font-size: 1.35rem; }
+            .blow-button-wrapper { top: 135px; }
+            .cake-img { max-height: calc((92vh - 210px) / 1.12); }
+        }
+
+        .balloon { position: absolute; bottom: -120px; width: 28px; height: 36px; border-radius: 50%; z-index: 10; pointer-events: none; opacity: 0.85; animation: rise linear infinite; }
+        .balloon::after { content: ""; position: absolute; top: 100%; left: 50%; width: 1px; height: 30px; background: #999; }
+        @keyframes rise { to { transform: translate(30px, calc(-100vh - 260px)); } }
+        @media (prefers-reduced-motion: reduce) { .balloon { display: none; } }
+    
+        /* PC: bigger cake and flame, slimmer header to make room */
+        @media (min-width: 1000px) {
+            .bunting { top: 20px; flex-direction: row; justify-content: center; gap: 24px; }
+            .blow-button-wrapper { top: 100px; }
+            .cake-wrapper { bottom: calc(3% - 3cm); }
+            .cake-img { max-width: min(90vw, 2160px); max-height: max(396px, calc((97vh - 185px) * 1.8 / 1.08)); }
+            .flame-only { width: 9%; max-width: 180px; }
+        }
+        .blow-button-wrapper { margin-top: 2mm; } /* phone and PC */
+        .blow-button:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
     </style>
 </head>
 <body>
@@ -968,7 +1005,7 @@
 
         <!-- BLOW BUTTON – wrapper position adjusted -->
         <div class="blow-button-wrapper" id="blowButtonWrapper">
-            <button class="blow-button" id="blowButton">
+            <button class="blow-button" id="blowButton" disabled>
                 <span class="flame-glow"></span>
                 <span class="candle-icon">🕯️</span>
                 <span class="blow-text">Blow Candle <span class="blow-sub">✨</span></span>
@@ -1031,10 +1068,21 @@
 
             let celebrationTriggered = false;
 
+            let songTimer;
+            const SONG_LIMIT_MS = 118000; // 1 min 58 sec
+
             function startBirthdayMusic() {
+                clearTimeout(songTimer);
                 birthdayMusic.loop = true;
                 birthdayMusic.currentTime = 0;
-                return birthdayMusic.play();
+                return birthdayMusic.play().then(() => {
+                    if (celebrationTriggered) return;
+                    songTimer = setTimeout(() => {
+                        birthdayMusic.pause();
+                        birthdayMusic.currentTime = 0;
+                        document.getElementById('blowButton').disabled = false;
+                    }, SONG_LIMIT_MS);
+                });
             }
 
             // --- effects ---
@@ -1202,6 +1250,7 @@
                 celebrationTriggered = true;
 
                 // 1. Stop the birthday music immediately
+                clearTimeout(songTimer);
                 if (birthdayMusic) {
                     birthdayMusic.pause();
                     birthdayMusic.currentTime = 0;
@@ -1272,6 +1321,28 @@
                     if (cakeWrapper) cakeWrapper.classList.add('forward');
                 }, 4000);
             }
+
+            // balloons
+            ['#e85d75', '#ffb347', '#6fb7e8', '#a98be0', '#7fcf9b', '#ff8a65', '#f6d04d', '#e85d75'].forEach((color, i) => {
+                const b = document.createElement('div');
+                b.className = 'balloon';
+                b.style.cssText = `left:${4 + i * 12}%;background:${color};animation-duration:${9 + (i % 4) * 2}s;animation-delay:${i * 0.8}s`;
+                container.appendChild(b);
+            });
+
+            // small sparkle where the screen is tapped or clicked
+            document.addEventListener('pointerdown', e => {
+                for (let i = 0; i < 10; i++) {
+                    const d = document.createElement('div');
+                    d.className = 'sparkle';
+                    d.style.left = e.clientX + 'px';
+                    d.style.top = e.clientY + 'px';
+                    d.style.setProperty('--dx', (Math.random() * 100 - 50) + 'px');
+                    d.style.setProperty('--dy', (Math.random() * 100 - 50) + 'px');
+                    document.body.appendChild(d);
+                    setTimeout(() => d.remove(), 1200);
+                }
+            });
 
             // preload assets
             const cakePreload = new Image();

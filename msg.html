@@ -133,9 +133,8 @@
             position: relative;
             height: 55vmin;
             width: 1.8vmin;
-            background-image: linear-gradient(to left, rgba(0, 0, 0, 0.2), transparent, rgba(255, 255, 255, 0.1)),
-                linear-gradient(to top, transparent 5%, var(--green-stem), var(--green-leaf));
-            box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.3);
+            background: transparent;
+            box-shadow: none;
             animation: grow-flower-tree 2.4s backwards;
             border-radius: 4px;
         }
@@ -293,33 +292,27 @@
         }
 
         .tulip-petal {
-            position: absolute;
-            bottom: 100%;
-            left: 50%;
-            width: 10vmin;
-            height: 14vmin;
-            border-top-left-radius: 100%;
-            -webkit-mask-image: linear-gradient(to top, transparent 20%, #000);
-            mask-image: linear-gradient(to top, transparent 20%, #000);
-            background: linear-gradient(180deg, #ffd4e3 0%, #ff85b3 40%, #ff4d7a 100%);
-            box-shadow: inset 0 0 2vmin rgba(255, 255, 255, 0.25), 0 0 2vmin rgba(255, 120, 170, 0.35);
-            transform-origin: bottom center;
+            display: none;
+        }
+
+        #tulipMeshCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
             pointer-events: none;
+            z-index: 16;
+            display: block;
         }
-        .tulip-petal--center {
-            z-index: 3;
-            transform: translateX(-59%) scale(1);
-        }
-        .tulip-petal--left {
-            z-index: 2;
-            transform: translateX(-95%) rotate(10deg) scale(0.92) scaleX(-1);
-        }
-        .tulip-petal--right {
-            z-index: 1;
-            transform: translateX(-5%) rotate(-20deg) scale(0.92) scaleX(1);
-        }
-        .flower:hover .tulip-petal {
-            filter: brightness(1.02) drop-shadow(0 0 3px #ff90b0);
+
+        #introFxCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10012;
+            display: block;
         }
 
         .root-glow {
@@ -470,7 +463,7 @@
             box-shadow: 0 0 22px 6px rgba(255, 245, 200, 0.9), 0 0 8px 2px #ffe6aa;
             border-radius: 12px;
             width: 0;
-            transition: width 1.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            transition: width 1.3s cubic-bezier(0.2, 0.9, 0.4, 1.1), opacity 1.1s ease;
             transform-origin: left center;
             pointer-events: none;
             z-index: 10010;
@@ -795,6 +788,7 @@
             padding: 2px;
             background: linear-gradient(135deg, rgba(255, 200, 230, 0.6), rgba(255, 100, 150, 0.3), rgba(200, 80, 200, 0.4));
             -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
             -webkit-mask-composite: xor;
             mask-composite: exclude;
             pointer-events: none;
@@ -957,10 +951,75 @@
             }
         }
     </style>
+<style id="refine">
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Playfair+Display:wght@400&display=swap');
+.flower__light,.root-glow,.glow-dot,.sparkle-ring,.wish-icon,.sparkle-group,.close-hint{display:none!important}
+.title{font-family:'Playfair Display',serif;font-size:clamp(1.6rem,5.5vw,2.8rem);color:#f3eaf2;text-shadow:0 0 12px rgba(190,150,220,.35);letter-spacing:3px;backdrop-filter:none}
+.wish-button{font-family:'Cormorant Garamond',serif;font-size:1.2rem;letter-spacing:3px;padding:14px 38px;background:rgba(12,8,22,.6);border:1px solid rgba(215,190,235,.45);box-shadow:0 8px 30px rgba(0,0,0,.5);text-shadow:none}
+.wish-button::before{display:none}
+.wish-button:hover{transform:scale(1.02);box-shadow:0 8px 34px rgba(90,60,140,.45);border-color:rgba(230,210,245,.7)}
+.thankyou-card{border-radius:14px;background:rgba(12,8,22,.72);border:1px solid rgba(215,190,235,.25);box-shadow:0 30px 70px rgba(0,0,0,.6);transition:transform 1.8s ease,opacity 1.8s ease}
+.thankyou-card h1{font-family:'Playfair Display',serif;font-weight:400;font-size:clamp(2.2rem,8vw,3.6rem);text-shadow:none}
+.thankyou-card .sub,.thankyou-card p{font-family:'Cormorant Garamond',serif}
+.soil-line{height:1px;box-shadow:0 0 8px rgba(215,190,235,.5);background:rgba(225,210,240,.6)}
+.cycle .flower__line{animation:fade 18s ease-in-out infinite}
+.cycle .flower__line__leaf{animation:leaf 18s ease-in-out infinite}
+@keyframes fade{0%,100%{opacity:0}10%,86%{opacity:1}}
+@keyframes leaf{0%,6%{scale:0}35%,80%{scale:1}100%{scale:0}}
+</style>
+<style id="one-pass">.flowers{visibility:hidden!important}</style>
+<style id="wish-zoom">
+.wish-button-wrapper,.wish-button-wrapper.visible,.wish-button{pointer-events:none!important;cursor:default}
+.wish-button-wrapper{transition:transform 1.6s cubic-bezier(.4,0,.2,1),opacity 1.4s ease}
+.wish-button-wrapper.visible{transform:translate(-50%,-50%) scale(1)}
+.wish-button-wrapper.visible .wish-button{animation:wishZoom 3.5s .2s cubic-bezier(.45,0,.55,1) both}
+.wish-button-wrapper.fade-out{transform:translate(-50%,-50%) scale(1.25);transition:transform 1.6s ease,opacity 1.4s ease}
+.wish-button-wrapper.fade-out .wish-button{transform:scale(1.6);transition:none}
+@keyframes wishZoom{from{transform:scale(.8)}to{transform:scale(1.6)}}
+</style>
+<style id="wish-size">
+@keyframes wishZoom{from{transform:scale(1.1)}to{transform:scale(2.1)}}
+@media(max-width:500px){@keyframes wishZoom{from{transform:scale(1)}to{transform:scale(1.7)}}}
+</style>
+<style id="soft">#tulipMeshCanvas{filter:drop-shadow(0 0 7px rgba(255,150,215,.4))}</style>
 </head>
 <body>
     <div class="night"></div>
+<canvas id="starSky" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1"></canvas>
+<script>
+// faint silver night sky behind the garden
+(function () {
+    const c = document.getElementById('starSky'), x = c.getContext('2d');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let w, h, stars = [];
+    function draw(ms) {
+        x.clearRect(0, 0, w, h);
+        for (const s of stars) {
+            x.globalAlpha = s.a * (0.75 + 0.25 * Math.sin(ms / 1000 * s.v + s.p));
+            x.beginPath(); x.arc(s.x, s.y, s.r, 0, 7); x.fill();
+        }
+    }
+    function size() {
+        const d = Math.min(devicePixelRatio || 1, 2);
+        w = innerWidth; h = innerHeight; c.width = w * d; c.height = h * d;
+        x.setTransform(d, 0, 0, d, 0, 0);
+        x.fillStyle = '#e6ebf5'; x.shadowColor = '#c9d6f2'; x.shadowBlur = 8;
+        const count = Math.min(420, Math.round(w * h / 3600));
+        stars = Array.from({ length: count }, (_, i) => ({
+            x: Math.random() * w, y: Math.random() * h,
+            r: i % 14 ? 0.55 + Math.random() * 0.6 : 1.45,
+            a: 0.65 + Math.random() * 0.35, v: 0.4 + Math.random(), p: Math.random() * 7
+        }));
+        draw(0);
+    }
+    addEventListener('resize', size);
+    size();
+    if (!calm) (function loop(ms) { draw(ms || 0); requestAnimationFrame(loop); })();
+})();
+</script>
     <canvas id="fireflyCanvas"></canvas>
+    <canvas id="tulipMeshCanvas"></canvas>
+    <canvas id="introFxCanvas"></canvas>
     <div class="title">✦ The Garden Of Wishes ✦</div>
 
     <div class="flowers">
@@ -1083,7 +1142,7 @@
 
     <!-- ===== MAKE A WISH BUTTON (hidden until triggered) ===== -->
     <div class="wish-button-wrapper" id="wishButtonWrapper">
-        <button class="wish-button" id="wishButton">
+        <button class="wish-button" id="wishButton" disabled>
             <span class="sparkle-ring"></span>
             <span class="glow-dot"></span>
             <span class="glow-dot"></span>
@@ -1201,8 +1260,8 @@
 
             function initParticles(w, h) {
                 fireflies = [];
-                for (let i = 0; i < 30; i++) {
-                    const radius = 3 + Math.random() * 5;
+                for (let i = 0; i < 10; i++) {
+                    const radius = 1 + Math.random() * 1.4;
                     const x = Math.random() * w;
                     const y = Math.random() * h;
                     const speedX = (Math.random() - 0.5) * 0.5;
@@ -1213,7 +1272,7 @@
                 }
                 stars = [];
                 for (let i = 0; i < 30; i++) {
-                    const radius = 1.5 + Math.random() * 3;
+                    const radius = 0.5 + Math.random() * 1;
                     const x = Math.random() * w;
                     const y = Math.random() * h;
                     const alpha = 0.3 + Math.random() * 0.5;
@@ -1246,22 +1305,1283 @@
         })();
     </script>
 
-    <!-- SEED ARRIVAL, ROOT GLOW, BUTTON, DUST, & THANK YOU -->
+    <!-- 3D MESH TULIPS, BIOLUMINESCENT BUTTERFLIES, ENHANCED SEED INTRO, ROOT GLOW, BUTTON, DUST, & THANK YOU -->
     <script>
-        (function groundedBloom() {
+        (function enchantedMeshGarden() {
+            // ---------- CANVAS SETUP ----------
+            const meshCanvas = document.getElementById('tulipMeshCanvas');
+            const mctx = meshCanvas.getContext('2d');
+            const fxCanvas = document.getElementById('introFxCanvas');
+            const fctx = fxCanvas.getContext('2d');
+
+            let vw = window.innerWidth;
+            let vh = window.innerHeight;
+            let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            function resizeCanvases() {
+                vw = window.innerWidth;
+                vh = window.innerHeight;
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                [meshCanvas, fxCanvas].forEach(c => {
+                    c.width = Math.round(vw * dpr);
+                    c.height = Math.round(vh * dpr);
+                    c.style.width = vw + 'px';
+                    c.style.height = vh + 'px';
+                });
+                mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+            resizeCanvases();
+            window.addEventListener('resize', resizeCanvases);
+
+            // ---------- POINTER PARALLAX FOR 3D DEPTH ----------
+            let targetPtrX = 0, targetPtrY = 0;
+            let ptrX = 0, ptrY = 0;
+            window.addEventListener('pointermove', (e) => {
+                targetPtrX = ((e.clientX / Math.max(1, vw)) - 0.5) * 2;
+                targetPtrY = ((e.clientY / Math.max(1, vh)) - 0.5) * 2;
+            }, { passive: true });
+            window.addEventListener('pointerleave', () => {
+                targetPtrX = 0;
+                targetPtrY = 0;
+            }, { passive: true });
+
+            // ---------- MATH HELPERS ----------
+            const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+            const lerp = (a, b, t) => a + (b - a) * t;
+            const easeOutCubic = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+            const easeInOutCubic = t => {
+                t = clamp(t, 0, 1);
+                return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+            };
+            const easeOutBack = t => {
+                t = clamp(t, 0, 1);
+                const c1 = 1.70158;
+                const c3 = c1 + 1;
+                return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+            };
+
+            function rotX(p, a) {
+                const c = Math.cos(a), s = Math.sin(a);
+                return { x: p.x, y: p.y * c - p.z * s, z: p.y * s + p.z * c };
+            }
+            function rotY(p, a) {
+                const c = Math.cos(a), s = Math.sin(a);
+                return { x: p.x * c + p.z * s, y: p.y, z: -p.x * s + p.z * c };
+            }
+            function rotZ(p, a) {
+                const c = Math.cos(a), s = Math.sin(a);
+                return { x: p.x * c - p.y * s, y: p.x * s + p.y * c, z: p.z };
+            }
+
+            // ---------- TULIP ANCHORS (READ LIVE FROM DOM) ----------
+            const flowerEls = Array.from(document.querySelectorAll('.flower'));
+            const lineEls = flowerEls.map(f => f.querySelector('.flower__line'));
+
+            const tulipConfigs = [
+                // Left tulip
+                {
+                    index: 0,
+                    label: 'left',
+                    baseTiltX: -0.44,
+                    baseTiltZ: -0.18,
+                    baseYaw: 0.28,
+                    bloomScale: 1.0,
+                    hueOffset: 0,
+                    stemDelay: 0.58,
+                    stemDur: 1.25,
+                    bloomDelay: 1.48,
+                    bloomDur: 1.75,
+                    stamenHue: [330, 32, 48]
+                },
+                // Center tulip (tallest, leads the bloom)
+                {
+                    index: 1,
+                    label: 'center',
+                    baseTiltX: -0.36,
+                    baseTiltZ: 0.04,
+                    baseYaw: -0.08,
+                    bloomScale: 1.14,
+                    hueOffset: 18,
+                    stemDelay: 0.24,
+                    stemDur: 1.32,
+                    bloomDelay: 1.12,
+                    bloomDur: 1.85,
+                    stamenHue: [345, 38, 52]
+                },
+                // Right tulip
+                {
+                    index: 2,
+                    label: 'right',
+                    baseTiltX: -0.46,
+                    baseTiltZ: 0.16,
+                    baseYaw: -0.32,
+                    bloomScale: 0.98,
+                    hueOffset: -16,
+                    stemDelay: 0.72,
+                    stemDur: 1.22,
+                    bloomDelay: 1.62,
+                    bloomDur: 1.72,
+                    stamenHue: [322, 26, 46]
+                }
+            ];
+
+            // Pre-build petal definitions & stamen particle clusters for each tulip
+            const petalsPerTulip = [];
+            const stamensPerTulip = [];
+            const tulipStates = tulipConfigs.map(() => ({
+                stemProg: 0,
+                meshProg: 0,
+                openProg: 0,
+                stamenProg: 0,
+                auraHit: false,
+                bloomBurstDone: false,
+                lastTip: { x: vw / 2, y: vh - 28 },
+                lastBase: { x: vw / 2, y: vh - 28 },
+                size: 80
+            }));
+
+            function buildTulipData(cfg, tIdx) {
+                const petals = [];
+                // 3 outer petals + 3 inner petals for authentic lush 3D tulip cup
+                for (let layer = 0; layer < 2; layer++) {
+                    const isOuter = layer === 0;
+                    for (let i = 0; i < 3; i++) {
+                        const phi = (i * (Math.PI * 2 / 3)) + (isOuter ? 0.15 : Math.PI / 3 + 0.15) + tIdx * 0.22;
+                        petals.push({
+                            layer,
+                            phi,
+                            seed: tIdx * 17.3 + layer * 9.1 + i * 4.7,
+                            lengthMul: isOuter ? (0.98 + (i % 2) * 0.05) : (0.90 + ((i + 1) % 2) * 0.05),
+                            widthMul: isOuter ? 1.04 : 0.88,
+                            closedAngle: isOuter ? 0.20 : 0.10,
+                            openAngle: isOuter ? (0.90 + (i === 1 ? 0.08 : 0)) : (0.62 + (i === 0 ? 0.06 : 0)),
+                            cupDepth: isOuter ? 0.34 : 0.28,
+                            ruffleAmp: isOuter ? 0.085 : 0.06,
+                            hueShift: (layer * 22) + (i * 14) + cfg.hueOffset
+                        });
+                    }
+                }
+                petalsPerTulip.push(petals);
+
+                // Inner glowing golden-pink-peach stamen cluster (like image 1)
+                const stamens = [];
+                const count = 58;
+                for (let i = 0; i < count; i++) {
+                    const r = Math.pow(Math.random(), 0.72) * 0.42;
+                    const ang = Math.random() * Math.PI * 2;
+                    const h = 0.20 + Math.random() * 0.34;
+                    const isCore = i < 16;
+                    stamens.push({
+                        r,
+                        ang,
+                        h: isCore ? h * 0.82 : h,
+                        lean: 0.12 + r * 0.78,
+                        size: isCore ? 1.9 + Math.random() * 2.1 : 1.0 + Math.random() * 1.9,
+                        phase: Math.random() * Math.PI * 2,
+                        speed: 1.5 + Math.random() * 2.2,
+                        colorType: Math.random()
+                    });
+                }
+                stamensPerTulip.push(stamens);
+            }
+            tulipConfigs.forEach((cfg, idx) => buildTulipData(cfg, idx));
+
+            // Compute live screen anchor for each tulip stem (fallback before layout settles)
+            function getTulipAnchor(idx) {
+                const line = lineEls[idx];
+                const fallbackXs = [vw * 0.26, vw * 0.50, vw * 0.74];
+                const fallbackHeights = [vh * 0.46, vh * 0.54, vh * 0.44];
+                const groundY = vh - 28;
+                if (!line) {
+                    return {
+                        bx: fallbackXs[idx],
+                        by: groundY,
+                        tx: fallbackXs[idx],
+                        ty: groundY - fallbackHeights[idx],
+                        height: fallbackHeights[idx],
+                        swayAngle: 0
+                    };
+                }
+                const rect = line.getBoundingClientRect();
+                if (rect.width < 1 && rect.height < 1) {
+                    return {
+                        bx: fallbackXs[idx],
+                        by: groundY,
+                        tx: fallbackXs[idx],
+                        ty: groundY - fallbackHeights[idx],
+                        height: fallbackHeights[idx],
+                        swayAngle: 0
+                    };
+                }
+                // Derive gentle sway angle from the parent .flower computed transform
+                let swayAngle = 0;
+                const fl = flowerEls[idx];
+                if (fl) {
+                    const st = getComputedStyle(fl).transform;
+                    if (st && st !== 'none' && st.startsWith('matrix(')) {
+                        const nums = st.slice(7, -1).split(',').map(Number);
+                        if (nums.length >= 2) swayAngle = Math.atan2(nums[1], nums[0]);
+                    }
+                }
+                const h = Math.max(rect.height, Math.min(vw, vh) * 0.36);
+                const cx = rect.left + rect.width * 0.5;
+                const by = rect.bottom;
+                // Account for horizontal offset caused by rotation around bottom center
+                const halfSpanX = Math.sin(swayAngle) * h * 0.5;
+                const tx = cx + halfSpanX + Math.sin(performance.now() / 850 + idx * 2) * h * 0.035;
+                const bx = cx - halfSpanX;
+                const ty = by - Math.cos(swayAngle) * h;
+                return { bx, by, tx, ty, height: h, swayAngle };
+            }
+
+            // ---------- DRAW 3D MESH STEM ----------
+            function drawMeshStem(anchor, cfg, state, time) {
+                const p = state.stemProg;
+                if (p <= 0.005) return;
+
+                const bx = anchor.bx, by = anchor.by;
+                const fullTx = anchor.tx, fullTy = anchor.ty;
+                const bend = Math.sin(time * 0.9 + cfg.index * 1.9) * 8 + (cfg.baseTiltZ * 26);
+
+                // Cubic Bezier control points for organic slender stem curve
+                const c1x = lerp(bx, fullTx, 0.25) + bend * 0.55;
+                const c1y = lerp(by, fullTy, 0.36);
+                const c2x = lerp(bx, fullTx, 0.72) - bend * 0.25;
+                const c2y = lerp(by, fullTy, 0.72);
+
+                function bezierPt(t) {
+                    const u = 1 - t;
+                    return {
+                        x: u * u * u * bx + 3 * u * u * t * c1x + 3 * u * t * t * c2x + t * t * t * fullTx,
+                        y: u * u * u * by + 3 * u * u * t * c1y + 3 * u * t * t * c2y + t * t * t * fullTy
+                    };
+                }
+                function bezierTan(t) {
+                    const u = 1 - t;
+                    const dx = 3 * u * u * (c1x - bx) + 6 * u * t * (c2x - c1x) + 3 * t * t * (fullTx - c2x);
+                    const dy = 3 * u * u * (c1y - by) + 6 * u * t * (c2y - c1y) + 3 * t * t * (fullTy - c2y);
+                    const len = Math.hypot(dx, dy) || 1;
+                    return { x: dx / len, y: dy / len };
+                }
+
+                const segs = 28;
+                const maxS = Math.max(1, Math.floor(segs * p));
+                const halfWBase = Math.max(3.2, Math.min(vw, vh) * 0.0085);
+
+                const pts = [];
+                for (let i = 0; i <= maxS; i++) {
+                    const t = Math.min(p, (i / segs));
+                    const pt = bezierPt(t);
+                    const tan = bezierTan(t);
+                    const nx = -tan.y, ny = tan.x;
+                    // Subtle calyx flare near the flower head
+                    const headFlare = t > 0.88 ? Math.pow((t - 0.88) / 0.12, 1.6) * 1.45 : 0;
+                    const w = halfWBase * (1 - t * 0.34 + headFlare * 0.48);
+                    pts.push({ x: pt.x, y: pt.y, nx, ny, w, t });
+                }
+                const tip = pts[pts.length - 1];
+                state.lastTip = { x: tip.x, y: tip.y };
+                state.lastBase = { x: bx, y: by };
+
+                mctx.save();
+                mctx.globalCompositeOperation = 'lighter';
+
+                // Outer translucent emerald-cyan glow spine
+                mctx.beginPath();
+                pts.forEach((pt, i) => i === 0 ? mctx.moveTo(pt.x, pt.y) : mctx.lineTo(pt.x, pt.y));
+                mctx.strokeStyle = 'rgba(150, 210, 170, 0.1)';
+                mctx.lineWidth = halfWBase * 3.8;
+                mctx.lineCap = 'round';
+                mctx.stroke();
+
+                // Glass tube body fill (left/right silhouette polygon)
+                mctx.beginPath();
+                for (let i = 0; i < pts.length; i++) {
+                    const pt = pts[i];
+                    const lx = pt.x - pt.nx * pt.w, ly = pt.y - pt.ny * pt.w;
+                    if (i === 0) mctx.moveTo(lx, ly); else mctx.lineTo(lx, ly);
+                }
+                for (let i = pts.length - 1; i >= 0; i--) {
+                    const pt = pts[i];
+                    mctx.lineTo(pt.x + pt.nx * pt.w, pt.y + pt.ny * pt.w);
+                }
+                mctx.closePath();
+                const grad = mctx.createLinearGradient(bx, by, tip.x, tip.y);
+                grad.addColorStop(0, 'rgba(35, 165, 110, 0.20)');
+                grad.addColorStop(0.55, 'rgba(85, 225, 185, 0.24)');
+                grad.addColorStop(1, 'rgba(155, 245, 255, 0.34)');
+                mctx.fillStyle = grad;
+                mctx.fill();
+
+                // Luminous rim edges along stem
+                mctx.lineWidth = 0.9;
+                mctx.strokeStyle = 'rgba(225, 240, 225, 0.22)';
+                mctx.beginPath();
+                pts.forEach((pt, i) => {
+                    const lx = pt.x - pt.nx * pt.w, ly = pt.y - pt.ny * pt.w;
+                    if (i === 0) mctx.moveTo(lx, ly); else mctx.lineTo(lx, ly);
+                });
+                mctx.stroke();
+
+                mctx.strokeStyle = 'rgba(225, 240, 225, 0.16)';
+                mctx.beginPath();
+                pts.forEach((pt, i) => {
+                    const rx = pt.x + pt.nx * pt.w, ry = pt.y + pt.ny * pt.w;
+                    if (i === 0) mctx.moveTo(rx, ry); else mctx.lineTo(rx, ry);
+                });
+                mctx.stroke();
+
+                const unit = Math.min(vw, vh);
+                const blade = (x, y, ang, len, wide, g) => {
+                    if (g <= 0.01) return;
+                    const L = len * g, W = wide * g;
+                    mctx.save();
+                    mctx.translate(x, y);
+                    mctx.rotate(ang + Math.sin(time * 0.8 + x) * 0.03);
+                    mctx.beginPath();
+                    mctx.moveTo(0, 0);
+                    mctx.quadraticCurveTo(-W, -L * 0.45, 0, -L);
+                    mctx.quadraticCurveTo(W, -L * 0.45, 0, 0);
+                    mctx.fillStyle = 'rgba(110,150,110,0.16)';
+                    mctx.fill();
+                    mctx.strokeStyle = 'rgba(235,240,235,0.22)';
+                    mctx.lineWidth = 0.7;
+                    mctx.stroke();
+                    mctx.beginPath();
+                    for (let k = -0.85; k <= 0.86; k += 0.17) {
+                        mctx.moveTo(0, 0);
+                        mctx.quadraticCurveTo(W * k, -L * 0.48, 0, -L);
+                    }
+                    mctx.strokeStyle = 'rgba(215,230,210,0.12)';
+                    mctx.lineWidth = 0.4;
+                    mctx.stroke();
+                    for (let n = 1; n < 14; n++) {
+                        const v = n / 14, e = W * Math.sin(n * 2.4) * 1.6 * v * (1 - v);
+                        mctx.fillStyle = n % 3 ? 'rgba(90,255,220,0.8)' : 'rgba(255,215,140,0.85)';
+                        mctx.fillRect(e, -L * v, 1.3, 1.3);
+                    }
+                    mctx.restore();
+                };
+                [[0.04, -0.55, 0.27], [0.12, 0.6, 0.23], [0.3, -0.4, 0.17]].forEach(([at, ang, len]) => {
+                    const q = bezierPt(at);
+                    blade(q.x, q.y, ang, unit * len, unit * len * 0.2, easeInOutCubic((p - at) / 0.6));
+                });
+                for (let j = -4; j <= 4; j++) {
+                    blade(bx + j * unit * 0.008, by, j * 0.2, unit * (0.1 - Math.abs(j) * 0.009), unit * 0.012, easeInOutCubic(p * 1.3 - Math.abs(j) * 0.05));
+                }
+
+                [-1.7, 0, 1.7].forEach((o, n) => {
+                    mctx.beginPath();
+                    pts.forEach((q, i) => {
+                        const off = o * q.w * 0.7 + Math.sin(q.t * 9 + n * 2) * 2;
+                        mctx[i ? 'lineTo' : 'moveTo'](q.x + q.nx * off, q.y + q.ny * off);
+                    });
+                    mctx.strokeStyle = 'rgba(215,235,215,0.22)';
+                    mctx.lineWidth = 0.7;
+                    mctx.stroke();
+                });
+
+                state.sides = [[0.46, -1], [0.66, 1]].map(([at, dir]) => {
+                    const g = easeInOutCubic((p - at) / 0.34), q = bezierPt(at);
+                    const end = { x: q.x + dir * unit * 0.11 * g + Math.sin(time * 1.2 + at * 9) * 3, y: q.y - unit * 0.085 * g };
+                    if (g > 0.01) {
+                        mctx.beginPath();
+                        mctx.moveTo(q.x, q.y);
+                        mctx.quadraticCurveTo(q.x + dir * unit * 0.085 * g, q.y - unit * 0.01, end.x, end.y);
+                        mctx.strokeStyle = 'rgba(190,230,200,0.6)';
+                        mctx.lineWidth = halfWBase * 0.55;
+                        mctx.stroke();
+                    }
+                    return { tip: end, g };
+                });
+
+                // Glowing energy node traveling at tip while stem is growing
+                if (p < 0.995) {
+                    const g = mctx.createRadialGradient(tip.x, tip.y, 0, tip.x, tip.y, 24);
+                    g.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+                    g.addColorStop(0.28, 'rgba(130, 245, 255, 0.72)');
+                    g.addColorStop(0.65, 'rgba(255, 160, 220, 0.25)');
+                    g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    mctx.fillStyle = g;
+                    mctx.beginPath();
+                    mctx.arc(tip.x, tip.y, 24, 0, Math.PI * 2);
+                    mctx.fill();
+                } else {
+                    // Subtle glowing receptacle calyx node where the 3D bloom attaches
+                    const g = mctx.createRadialGradient(tip.x, tip.y, 0, tip.x, tip.y, halfWBase * 4.2);
+                    g.addColorStop(0, 'rgba(215, 255, 245, 0.65)');
+                    g.addColorStop(0.45, 'rgba(100, 240, 210, 0.24)');
+                    g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    mctx.fillStyle = g;
+                    mctx.beginPath();
+                    mctx.arc(tip.x, tip.y, halfWBase * 4.2, 0, Math.PI * 2);
+                    mctx.fill();
+                }
+
+                mctx.restore();
+            }
+
+            // ---------- DRAW 3D IRIDESCENT MESH TULIP BLOOM (IMAGE 1 STYLE) ----------
+            const NU = 24;  // horizontal mesh segments across each petal
+            const NV = 14;  // vertical mesh segments base -> tip
+
+            function draw3DMeshTulip(anchor, cfg, state, time) {
+                const meshP = state.meshProg;
+                if (meshP <= 0.01) return;
+
+                const openP = state.openProg;
+                const stamenP = state.stamenProg;
+                const tip = state.lastTip;
+                const baseDim = Math.max(46, Math.min(vw, vh) * 0.145);
+                const size = Math.min(baseDim * cfg.bloomScale, anchor.height * 0.42) * lerp(0.28, 1.0, easeOutBack(clamp(meshP * 1.15, 0, 1)));
+                state.size = size;
+
+                // Smooth 3D head orientation: tilted toward viewer so the glowing stamen cup is visible (like Image 1)
+                const breath = Math.sin(time * 1.1 + cfg.index * 2.1);
+                const headTiltX = cfg.baseTiltX - ptrY * 0.11 + Math.sin(time * 0.65 + cfg.index) * 0.05;
+                const headYaw = cfg.baseYaw + ptrX * 0.18 + Math.cos(time * 0.45 + cfg.index * 1.3) * 0.07;
+                const headTiltZ = cfg.baseTiltZ + anchor.swayAngle * 0.72 + breath * 0.025;
+
+                
+                const focal = size * 4.2;
+
+                function transformPoint(p) {
+                    let q = rotY(p, headYaw);
+                    const face = -0.66 * openP;
+                    q = rotX(q, headTiltX + face);
+                    q = rotZ(q, headTiltZ);
+                    const scale = focal / Math.max(focal * 0.25, focal + q.z);
+                    return {
+                        sx: tip.x + q.x * scale,
+                        sy: tip.y - q.y * scale - size * 0.12 * openP,
+                        x: q.x,
+                        y: q.y,
+                        z: q.z,
+                        s: scale
+                    };
+                }
+
+                // Soft volumetric halo behind the entire translucent bloom
+                mctx.save();
+                mctx.globalCompositeOperation = 'lighter';
+                const haloR = size * (1.28 + openP * 0.42);
+                const haloY = tip.y - size * 0.42;
+                const halo = mctx.createRadialGradient(tip.x, haloY, size * 0.05, tip.x, haloY, haloR);
+                halo.addColorStop(0, `rgba(255, 195, 175, ${0.14 * openP + 0.05 * meshP})`);
+                halo.addColorStop(0.32, `rgba(195, 145, 255, ${0.11 * meshP})`);
+                halo.addColorStop(0.65, `rgba(95, 215, 255, ${0.08 * meshP})`);
+                halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                mctx.fillStyle = halo;
+                mctx.beginPath();
+                mctx.arc(tip.x, haloY, haloR, 0, Math.PI * 2);
+                mctx.fill();
+                mctx.restore();
+
+                const drawItems = [];
+                const petals = petalsPerTulip[cfg.index].filter(q => !cfg.side || q.layer === 0);
+
+                // Build Z-sortable quads for all 6 curved 3D petals
+                for (let pi = 0; pi < petals.length; pi++) {
+                    const pt = petals[pi];
+                    const flutter = Math.sin(time * 1.45 + pt.seed) * 0.032 * openP;
+                    const flare = lerp(pt.closedAngle, pt.openAngle, easeInOutCubic(openP) * 0.82) + flutter * 0.5;
+                    const petalLen = size * pt.lengthMul * 1.18;
+                    const maxHalfW = size * 0.46 * pt.widthMul * lerp(0.55, 1.0, easeOutCubic(openP));
+
+                    const grid = [];
+                    for (let iv = 0; iv <= NV; iv++) {
+                        const v = iv / NV;
+                        // Organic sculpted petal width silhouette
+                        const profile = Math.pow(Math.sin(Math.PI * Math.pow(v, 0.70)), 0.72);
+                        const halfW = maxHalfW * (0.14 + 0.86 * profile);
+                        // Graceful tulip cup curvature: swells out, then slightly cups/flares near rim
+                        const baseCurve = Math.sin(v * Math.PI * 0.86) * 0.44;
+                        const tipFlare = Math.pow(v, 2.35) * lerp(-0.18, 0.48, openP);
+                        const radial = petalLen * (Math.sin(flare) * v * 0.86 + (baseCurve + tipFlare) * 0.42);
+                        const height = petalLen * (Math.cos(flare * 0.78) * Math.pow(v, 0.88) + 0.08 * Math.sin(v * Math.PI));
+
+                        const row = [];
+                        for (let iu = 0; iu <= NU; iu++) {
+                            const u = (iu / NU) * 2 - 1; // -1 .. +1
+                            const absU = Math.abs(u);
+                            // Deep concave bowl curve along width
+                            const bowl = (1 - u * u) * pt.cupDepth * halfW * (0.55 + 0.45 * Math.sin(v * Math.PI));
+                            // Delicate sculpted ripple at the outer rim (Image 1 glass petals)
+                            const ruffle = Math.sin(u * Math.PI * 2.4 + pt.seed + time * 0.55) * pt.ruffleAmp * 1.6 * size * Math.pow(v, 1.9);
+                            const edgePinch = -Math.pow(absU, 2.2) * size * 0.05 * Math.pow(v, 1.4);
+
+                            const localR = radial + bowl * 0.65 + ruffle;
+                            const localY = height + edgePinch + ruffle * 0.38;
+                            const localX = u * halfW;
+
+                            // Rotate around stem vertical axis by petal azimuth
+                            const cp = Math.cos(pt.phi), sp = Math.sin(pt.phi);
+                            const wx = localX * cp - localR * sp;
+                            const wz = localX * sp + localR * cp;
+                            const wy = localY;
+
+                            const proj = transformPoint({ x: wx, y: wy, z: wz });
+                            row.push({ proj, u, v, iu, iv });
+                        }
+                        grid.push(row);
+                    }
+
+                    const all = grid.flat();
+                    drawItems.push({ type: 'petal', z: all.reduce((t, q) => t + q.proj.z, 0) / all.length, grid, petal: pt });
+                }
+
+                // Back-to-front painter's sort (larger z = further away)
+                drawItems.sort((a, b) => b.z - a.z);
+
+                mctx.save();
+                mctx.globalCompositeOperation = 'lighter';
+
+                const fillAlphaScale = clamp((meshP - 0.18) / 0.82, 0, 1);
+
+                for (let i = 0; i < drawItems.length; i++) {
+                    const item = drawItems[i];
+                    if (item.type === 'coreGlow') {
+                        const cgR = size * 0.52 * easeOutCubic(stamenP);
+                        const g = mctx.createRadialGradient(item.proj.sx, item.proj.sy, 0, item.proj.sx, item.proj.sy, cgR);
+                        g.addColorStop(0, `rgba(255, 240, 200, ${0.42 * stamenP})`);
+                        g.addColorStop(0.35, `rgba(255, 165, 125, ${0.24 * stamenP})`);
+                        g.addColorStop(0.70, `rgba(255, 115, 185, ${0.12 * stamenP})`);
+                        g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                        mctx.fillStyle = g;
+                        mctx.beginPath();
+                        mctx.arc(item.proj.sx, item.proj.sy, cgR, 0, Math.PI * 2);
+                        mctx.fill();
+                        continue;
+                    }
+
+                    if (item.type === 'stamen') {
+                        const { p0, p1, st, twinkle } = item;
+                        const sAlpha = stamenP * twinkle;
+                        // Thin luminous filament stem
+                        mctx.strokeStyle = `rgba(255, 200, 175, ${0.22 * sAlpha})`;
+                        mctx.lineWidth = 0.65;
+                        mctx.beginPath();
+                        mctx.moveTo(p0.sx, p0.sy);
+                        mctx.lineTo(p1.sx, p1.sy);
+                        mctx.stroke();
+
+                        // Glowing anther / pollen spark (gold, peach, rose, or cyan dust)
+                        const col = st.colorType < 0.42
+                            ? `rgba(255, 224, 150, ${0.95 * sAlpha})`
+                            : st.colorType < 0.72
+                                ? `rgba(255, 155, 195, ${0.88 * sAlpha})`
+                                : st.colorType < 0.90
+                                    ? `rgba(255, 250, 232, ${0.95 * sAlpha})`
+                                    : `rgba(145, 240, 255, ${0.82 * sAlpha})`;
+                        const glowR = st.size * (2.6 + twinkle * 1.4);
+                        const g = mctx.createRadialGradient(p1.sx, p1.sy, 0, p1.sx, p1.sy, glowR);
+                        g.addColorStop(0, col);
+                        g.addColorStop(0.45, st.colorType < 0.72 ? `rgba(255, 165, 120, ${0.32 * sAlpha})` : `rgba(140, 225, 255, ${0.28 * sAlpha})`);
+                        g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                        mctx.fillStyle = g;
+                        mctx.beginPath();
+                        mctx.arc(p1.sx, p1.sy, glowR, 0, Math.PI * 2);
+                        mctx.fill();
+                        continue;
+                    }
+
+                    // --- silky translucent tulip petal ---
+                    const { grid } = item;
+                    const tone = [326, 318, 334][cfg.index];
+                    const base = grid[0][NU / 2].proj, top = grid[NV][NU / 2].proj;
+                    const trace = (pts) => pts.forEach((q, n) => n ? mctx.lineTo(q.proj.sx, q.proj.sy) : mctx.moveTo(q.proj.sx, q.proj.sy));
+                    const rim = grid.map(r => r[0]).concat(grid[NV], grid.map(r => r[NU]).reverse());
+                    const reach = Math.hypot(top.sx - base.sx, top.sy - base.sy) + 1;
+                    const g = mctx.createRadialGradient(base.sx, base.sy, 0, base.sx, base.sy, reach * 1.1);
+                    g.addColorStop(0, `hsla(${tone - 6}, 75%, 24%, ${0.85 * fillAlphaScale})`);
+                    g.addColorStop(0.4, `hsla(${tone}, 85%, 62%, ${0.55 * fillAlphaScale})`);
+                    g.addColorStop(1, `hsla(${tone + 8}, 90%, 82%, ${0.4 * fillAlphaScale})`);
+                    mctx.globalCompositeOperation = 'source-over';
+                    mctx.beginPath();
+                    trace(rim);
+                    mctx.fillStyle = g;
+                    mctx.fill();
+                    mctx.globalCompositeOperation = 'lighter';
+                    mctx.beginPath();
+                    for (let iu = 2; iu < NU - 1; iu += 2) {
+                        grid.forEach((r, iv) => {
+                            const q = r[iu].proj, w = Math.sin(iv * 1.3 + iu + time) * 0.7;
+                            mctx[iv ? 'lineTo' : 'moveTo'](q.sx + w, q.sy);
+                        });
+                    }
+                    const vein = mctx.createLinearGradient(base.sx, base.sy, top.sx, top.sy);
+                    vein.addColorStop(0, 'rgba(255, 220, 245, 0)');
+                    vein.addColorStop(0.55, `rgba(255, 220, 245, ${0.13 * meshP})`);
+                    vein.addColorStop(1, 'rgba(255, 220, 245, 0)');
+                    mctx.strokeStyle = vein;
+                    mctx.lineWidth = 0.7;
+                    mctx.stroke();
+                    mctx.beginPath();
+                    trace(rim);
+                    mctx.strokeStyle = `rgba(255, 150, 215, ${0.05 * meshP})`;
+                    mctx.lineWidth = 9;
+                    mctx.stroke();
+                    mctx.strokeStyle = `rgba(255, 230, 248, ${0.14 * meshP})`;
+                    mctx.lineWidth = 0.9;
+                    mctx.stroke();
+                }
+
+                // central pistil with pollen beads
+                if (openP > 0.05) {
+                    const at = t => transformPoint({ x: size * 0.14 * t * t, y: size * (0.08 + 1.0 * t * openP), z: -size * 0.12 * t });
+                    mctx.globalCompositeOperation = 'source-over';
+                    mctx.lineCap = 'round';
+                    mctx.beginPath();
+                    for (let n = 0; n <= 12; n++) { const q = at(n / 12); mctx[n ? 'lineTo' : 'moveTo'](q.sx, q.sy); }
+                    mctx.strokeStyle = `rgba(255, 140, 195, ${0.9 * openP})`;
+                    mctx.lineWidth = size * 0.032;
+                    mctx.stroke();
+                    for (let n = 0; n < 34; n++) {
+                        const q = at(0.66 + (n / 34) * 0.36), a = n * 2.4;
+                        const r = size * 0.06 * (n > 29 ? 1.5 : 1);
+                        mctx.fillStyle = n % 3 ? `rgba(255, 170, 205, ${openP})` : `rgba(255, 225, 235, ${openP})`;
+                        mctx.beginPath();
+                        mctx.arc(q.sx + Math.cos(a) * r, q.sy + Math.sin(a) * r * 0.6, size * 0.022, 0, Math.PI * 2);
+                        mctx.fill();
+                    }
+                }
+                // warm light at the heart of the bud, breathing gently and swelling as it opens
+                const heart = transformPoint({ x: 0, y: size * lerp(0.48, 0.34, openP), z: 0 });
+                const beat = 0.9 + 0.1 * Math.sin(time * 2 + cfg.index * 1.7);
+                const heartR = size * (0.42 + 0.2 * openP) * beat;
+                const hg = mctx.createRadialGradient(heart.sx, heart.sy, 0, heart.sx, heart.sy, heartR);
+                hg.addColorStop(0, `rgba(255, 248, 220, ${0.8 * meshP})`);
+                hg.addColorStop(0.22, `rgba(255, 200, 140, ${0.45 * meshP})`);
+                hg.addColorStop(0.6, `rgba(255, 110, 190, ${0.16 * meshP})`);
+                hg.addColorStop(1, 'rgba(255, 110, 190, 0)');
+                mctx.globalCompositeOperation = 'lighter';
+                mctx.fillStyle = hg;
+                mctx.beginPath();
+                mctx.arc(heart.sx, heart.sy, heartR, 0, Math.PI * 2);
+                mctx.fill();
+
+
+                mctx.restore();
+            }
+
+            // ---------- SMALL GLOWING BLUE-CYAN-WHITE BUTTERFLIES (IMAGE 2 STYLE) ----------
+            const butterflies = [];
+            const butterflyTrails = [];
+            let butterflyReveal = 0;
+
+            function initButterflies() {
+                butterflies.length = 0;
+                const count = 4;
+                for (let i = 0; i < count; i++) {
+                    const orbitsTulip = i < 5;
+                    butterflies.push({
+                        orbitIdx: orbitsTulip ? (i % 3) : -1,
+                        phase: Math.random() * Math.PI * 2,
+                        speed: 0.42 + Math.random() * 0.36,
+                        flapSpeed: 10.5 + Math.random() * 4.5,
+                        flapPhase: Math.random() * Math.PI * 2,
+                        size: (vw < 600 ? 9.5 : 12.5) + Math.random() * (vw < 600 ? 5.5 : 7.5),
+                        orbitRx: (vw < 600 ? 48 : 85) + Math.random() * 55,
+                        orbitRy: (vw < 600 ? 34 : 58) + Math.random() * 44,
+                        yOffset: -20 - Math.random() * 90,
+                        baseX: 0.18 + Math.random() * 0.64,
+                        baseY: 0.18 + Math.random() * 0.42,
+                        driftX: 0.08 + Math.random() * 0.10,
+                        driftY: 0.05 + Math.random() * 0.07,
+                        x: vw * 0.5,
+                        y: vh * 0.5,
+                        prevX: vw * 0.5,
+                        prevY: vh * 0.5,
+                        hueBase: 196 + Math.random() * 28, // cyan -> electric cobalt blue (Image 2)
+                        trailTimer: Math.random() * 0.2
+                    });
+                }
+            }
+            initButterflies();
+            butterflies[0].size *= 1.5;
+            window.addEventListener('resize', () => { initButterflies(); butterflies[0].size *= 1.5; });
+
+            function wingMesh(ctx, s) {
+                ctx.save();
+                ctx.clip();
+                ctx.beginPath();
+                for (let a = -1.5; a <= 1.5; a += 0.25) { ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * s * 1.6, Math.sin(a) * s * 1.6); }
+                for (let r = 0.25; r < 1.6; r += 0.22) { ctx.moveTo(r * s, 0); ctx.arc(0, 0, r * s, 0, Math.PI * 2); }
+                ctx.strokeStyle = 'rgba(215,250,255,0.55)';
+                ctx.lineWidth = s * 0.022;
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function drawWingSide(ctx, side, s, flapScale, hueBase, glowPulse) {
+                // side = -1 (left) or +1 (right)
+                const fx = side * flapScale;
+                ctx.save();
+                ctx.scale(fx, 1);
+
+                // Forewing (graceful luminous upper wing)
+                const fg = ctx.createRadialGradient(s * 0.35, -s * 0.42, s * 0.05, s * 0.65, -s * 0.55, s * 1.15);
+                fg.addColorStop(0, `rgba(225, 255, 255, ${0.95 * glowPulse})`);
+                fg.addColorStop(0.28, `hsla(214, 100%, 58%, ${0.92 * glowPulse})`);
+                fg.addColorStop(0.66, `hsla(232, 100%, 45%, ${0.85 * glowPulse})`);
+                fg.addColorStop(1, `hsla(${hueBase + 34}, 95%, 45%, 0)`);
+
+                ctx.beginPath();
+                ctx.moveTo(0, -s * 0.08);
+                ctx.bezierCurveTo(s * 0.42, -s * 1.15, s * 1.38, -s * 1.10, s * 1.28, -s * 0.34);
+                ctx.bezierCurveTo(s * 1.18, s * 0.14, s * 0.56, s * 0.12, 0, s * 0.04);
+                ctx.closePath();
+                ctx.fillStyle = fg;
+                ctx.fill();
+
+                // Luminous cyan-white wing margin & delicate inner vein mesh
+                ctx.strokeStyle = `rgba(185, 250, 255, ${0.72 * glowPulse})`;
+                ctx.lineWidth = Math.max(0.55, s * 0.05);
+                ctx.stroke();
+
+                
+                ctx.strokeStyle = `rgba(210, 255, 255, ${0.42 * glowPulse})`;
+                ctx.lineWidth = Math.max(0.35, s * 0.032);
+                ctx.beginPath();
+                ctx.moveTo(0, -s * 0.06);
+                ctx.quadraticCurveTo(s * 0.55, -s * 0.55, s * 1.10, -s * 0.62);
+                ctx.moveTo(0, -s * 0.02);
+                ctx.quadraticCurveTo(s * 0.56, -s * 0.25, s * 1.12, -s * 0.22);
+                ctx.stroke();
+
+                // Hindwing (smaller lower teardrop wing)
+                const hg = ctx.createRadialGradient(s * 0.25, s * 0.30, s * 0.04, s * 0.45, s * 0.48, s * 0.85);
+                hg.addColorStop(0, `rgba(220, 252, 255, ${0.88 * glowPulse})`);
+                hg.addColorStop(0.36, `hsla(${hueBase - 6}, 100%, 66%, ${0.68 * glowPulse})`);
+                hg.addColorStop(0.75, `hsla(${hueBase + 26}, 95%, 52%, ${0.34 * glowPulse})`);
+                hg.addColorStop(1, `hsla(${hueBase + 36}, 95%, 44%, 0)`);
+
+                ctx.beginPath();
+                ctx.moveTo(0, s * 0.06);
+                ctx.bezierCurveTo(s * 0.68, s * 0.06, s * 1.00, s * 0.52, s * 0.66, s * 0.88);
+                ctx.bezierCurveTo(s * 0.36, s * 1.08, s * 0.08, s * 0.68, 0, s * 0.14);
+                ctx.closePath();
+                ctx.fillStyle = hg;
+                ctx.fill();
+
+                ctx.strokeStyle = `rgba(175, 245, 255, ${0.58 * glowPulse})`;
+                ctx.lineWidth = Math.max(0.45, s * 0.04);
+                ctx.stroke();
+                
+
+                // Bioluminescent wing-tip micro sparkles (echoing Image 2)
+                ctx.fillStyle = `rgba(235, 255, 255, ${0.9 * glowPulse})`;
+                ctx.beginPath();
+                ctx.arc(s * 1.06, -s * 0.60, Math.max(0.7, s * 0.065), 0, Math.PI * 2);
+                ctx.arc(s * 0.58, s * 0.72, Math.max(0.6, s * 0.055), 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+            }
+
+            function drawHeroFx(bf, time, a) {
+                const u = bf.size, tick = Math.floor(time * 9);
+                const hash = n => Math.abs(Math.sin(n * 91.7 + tick * 13.1)) % 1;
+                for (let n = 0; n < 14; n++) {
+                    mctx.fillStyle = `rgba(${n % 2 ? '150,235,255' : '255,255,255'}, ${a * 0.5 * hash(n)})`;
+                    mctx.fillRect(bf.x + (hash(n + 1) - 0.4) * u * 2, bf.y + (hash(n + 2) - 0.5) * u * 1.6, u * (0.15 + hash(n + 3) * 0.8), u * 0.04);
+                }
+                mctx.lineWidth = u * 0.018;
+                mctx.font = `${u * 0.17}px monospace`;
+                [[-1.3, -1.1, 0.7, 0.5], [0.6, -0.8, 0.8, 0.6], [-1.1, 0.25, 0.75, 0.65], [0.55, 0.5, 0.55, 0.4]].forEach(([x, y, w, h], n) => {
+                    const px = bf.x + x * u + (hash(n) - 0.5) * u * 0.08, py = bf.y + y * u;
+                    mctx.strokeStyle = `rgba(255, 70, 90, ${a * 0.85})`;
+                    mctx.strokeRect(px, py, w * u, h * u);
+                    mctx.fillStyle = `rgba(255, 255, 255, ${a * 0.85})`;
+                    mctx.fillText(`x:${Math.round(px)} y:${Math.round(py)}`, px, py - u * 0.06);
+                });
+            }
+
+            function updateAndDrawButterflies(time, dt) {
+                if (butterflyReveal <= 0.01) return;
+
+                mctx.save();
+                mctx.globalCompositeOperation = 'lighter';
+
+                for (let i = 0; i < butterflies.length; i++) {
+                    const bf = butterflies[i];
+                    bf.prevX = bf.x;
+                    bf.prevY = bf.y;
+
+                    const t = time * bf.speed + bf.phase;
+                    if (bf.orbitIdx >= 0 && tulipStates[bf.orbitIdx]) {
+                        const st = tulipStates[bf.orbitIdx];
+                        const centerX = st.lastTip.x;
+                        const centerY = st.lastTip.y - st.size * 0.52 + bf.yOffset;
+                        bf.x = centerX + Math.sin(t * 1.25) * bf.orbitRx + Math.cos(t * 0.55) * 18;
+                        bf.y = centerY + Math.sin(t * 2.15) * bf.orbitRy * 0.55 + Math.cos(t * 0.9) * 16;
+                    } else {
+                        bf.x = vw * (bf.baseX + Math.sin(t) * bf.driftX + Math.cos(t * 0.43) * 0.04);
+                        bf.y = vh * (bf.baseY + Math.sin(t * 1.6) * bf.driftY + Math.cos(t * 0.62) * 0.03);
+                    }
+
+                    // Smooth directional heading
+                    const dx = bf.x - bf.prevX;
+                    const dy = bf.y - bf.prevY;
+                    const heading = Math.atan2(dy, dx) + Math.PI * 0.5;
+                    const flap = Math.sin(time * bf.flapSpeed + bf.flapPhase);
+                    const flapScale = 0.22 + 0.78 * Math.abs(flap);
+                    const glowPulse = butterflyReveal * (0.78 + 0.22 * Math.sin(time * 3.8 + bf.phase));
+
+                    // Emit delicate blue-cyan bioluminescent sparkle trail
+                    bf.trailTimer -= dt;
+                    if (bf.trailTimer <= 0 && butterflyReveal > 0.25) {
+                        bf.trailTimer = 0.09 + Math.random() * 0.12;
+                        butterflyTrails.push({
+                            x: bf.x + (Math.random() - 0.5) * bf.size * 0.7,
+                            y: bf.y + (Math.random() - 0.5) * bf.size * 0.7,
+                            vx: (Math.random() - 0.5) * 12,
+                            vy: 4 + Math.random() * 14,
+                            life: 0,
+                            maxLife: 0.7 + Math.random() * 0.7,
+                            size: 0.9 + Math.random() * 1.8,
+                            hue: bf.hueBase + (Math.random() - 0.5) * 32
+                        });
+                    }
+
+                    // Outer deep blue aura (like Image 2)
+                    const auraR = bf.size * 2.5;
+                    const aura = mctx.createRadialGradient(bf.x, bf.y, 0, bf.x, bf.y, auraR);
+                    aura.addColorStop(0, `rgba(110, 235, 255, ${0.34 * glowPulse})`);
+                    aura.addColorStop(0.45, `rgba(45, 115, 255, ${0.22 * glowPulse})`);
+                    aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    mctx.fillStyle = aura;
+                    mctx.beginPath();
+                    mctx.arc(bf.x, bf.y, auraR, 0, Math.PI * 2);
+                    mctx.fill();
+
+                    // Flapping 3D wings
+                    mctx.save();
+                    mctx.translate(bf.x, bf.y);
+                    // Gentle natural tilt following flight direction
+                    const bank = clamp((dx * 0.32) - (dy * 0.08), -0.55, 0.55);
+                    mctx.rotate(bank);
+
+                    drawWingSide(mctx, -1, bf.size, flapScale, bf.hueBase, glowPulse);
+                    drawWingSide(mctx, 1, bf.size, flapScale, bf.hueBase, glowPulse);
+
+                    // Luminous tiny body core
+                    const bg = mctx.createRadialGradient(0, 0, 0, 0, 0, bf.size * 0.35);
+                    bg.addColorStop(0, `rgba(255, 255, 255, ${0.98 * glowPulse})`);
+                    bg.addColorStop(0.5, `rgba(155, 240, 255, ${0.65 * glowPulse})`);
+                    bg.addColorStop(1, 'rgba(40, 110, 255, 0)');
+                    mctx.fillStyle = bg;
+                    mctx.beginPath();
+                    mctx.ellipse(0, 0, bf.size * 0.14, bf.size * 0.34, 0, 0, Math.PI * 2);
+                    mctx.fill();
+
+                    mctx.restore();
+                    
+                }
+
+                // Update & draw fading sparkle dust behind butterflies
+                for (let i = butterflyTrails.length - 1; i >= 0; i--) {
+                    const p = butterflyTrails[i];
+                    p.life += dt;
+                    if (p.life >= p.maxLife) {
+                        butterflyTrails.splice(i, 1);
+                        continue;
+                    }
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                    const a = (1 - p.life / p.maxLife) * butterflyReveal * 0.8;
+                    const r = p.size * (1 - p.life / p.maxLife * 0.5);
+                    mctx.fillStyle = `hsla(${p.hue}, 100%, 82%, ${a})`;
+                    mctx.beginPath();
+                    mctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+                    mctx.fill();
+                }
+
+                mctx.restore();
+            }
+
+            // ---------- ENHANCED SEED-TO-TULIP INTRO FX ----------
+            const fxSpores = [];
+            const fxRipples = [];
+            const fxRoots = [];
+            const fxPulses = [];
+            let introActive = false;
+            let introStartTime = 0;
+            let groundYGlobal = vh - 28;
+            let soilLineLeft = null;
+            let soilLineRight = null;
+            let overlayRef = null;
+            let flowersRef = null;
+
+            function spawnBurstSpores(x, y, count, speedMin, speedMax, hueChoices, upwardBias) {
+                for (let i = 0; i < count; i++) {
+                    const ang = upwardBias
+                        ? (-Math.PI * 0.12 - Math.random() * Math.PI * 0.76)
+                        : (Math.random() * Math.PI * 2);
+                    const spd = speedMin + Math.random() * (speedMax - speedMin);
+                    fxSpores.push({
+                        x, y,
+                        vx: Math.cos(ang) * spd,
+                        vy: Math.sin(ang) * spd,
+                        drag: 0.965,
+                        gravity: upwardBias ? 55 : -10,
+                        size: 1.2 + Math.random() * 2.8,
+                        life: 0,
+                        maxLife: 0.8 + Math.random() * 1.15,
+                        hue: hueChoices[Math.floor(Math.random() * hueChoices.length)]
+                    });
+                }
+            }
+
+            function spawnImpactFX(cx, gy) {
+                // 3 expanding luminous ground shockwave ripples
+                for (let i = 0; i < 3; i++) {
+                    fxRipples.push({
+                        x: cx, y: gy,
+                        rx: 6, ry: 2,
+                        delay: i * 0.16,
+                        life: 0,
+                        maxLife: 1.15 + i * 0.25,
+                        hue: i === 0 ? 190 : i === 1 ? 330 : 45
+                    });
+                }
+                // Upward fountain of cyan / pink / gold energy spores
+                spawnBurstSpores(cx, gy, 54, 45, 220, [188, 200, 328, 42, 270], true);
+
+                // Branching glowing roots underneath the ground line
+                const branchCount = 12;
+                for (let i = 0; i < branchCount; i++) {
+                    const dir = i % 2 === 0 ? -1 : 1;
+                    const len = (vw * 0.10) + Math.random() * (vw * 0.26);
+                    const depth = 6 + Math.random() * 24;
+                    fxRoots.push({
+                        x0: cx,
+                        y0: gy,
+                        x1: cx + dir * len,
+                        y1: gy + depth,
+                        cx: cx + dir * len * (0.35 + Math.random() * 0.3),
+                        cy: gy - 2 + Math.random() * depth * 0.9,
+                        delay: Math.random() * 0.25,
+                        dur: 0.75 + Math.random() * 0.55,
+                        hue: Math.random() < 0.55 ? 165 : Math.random() < 0.8 ? 192 : 330
+                    });
+                }
+
+                // 3 traveling ground energy pulses rushing to each tulip base
+                tulipConfigs.forEach((cfg, idx) => {
+                    const anchor = getTulipAnchor(idx);
+                    fxPulses.push({
+                        idx,
+                        x0: cx,
+                        x1: anchor.bx,
+                        y: gy,
+                        dur: Math.max(0.22, cfg.stemDelay),
+                        arrived: false
+                    });
+                });
+            }
+
+            function drawIntroFX(elapsed, dt) {
+                fctx.clearRect(0, 0, vw, vh);
+                if (!introActive && fxSpores.length === 0 && fxRipples.length === 0 && fxRoots.length === 0) {
+                    return;
+                }
+
+                fctx.save();
+                fctx.globalCompositeOperation = 'lighter';
+
+                // Fade roots out gracefully after blooms open
+                const rootFade = elapsed < 2.2 ? 1 : clamp(1 - (elapsed - 2.2) / 1.4, 0, 1);
+
+                // Luminous ground root filaments
+                if (rootFade > 0.01) {
+                    for (let i = 0; i < fxRoots.length; i++) {
+                        const r = fxRoots[i];
+                        const p = easeOutCubic((elapsed - r.delay) / r.dur);
+                        if (p <= 0.01) continue;
+                        fctx.strokeStyle = `hsla(${r.hue}, 95%, 72%, ${0.42 * rootFade})`;
+                        fctx.lineWidth = 1.4;
+                        fctx.beginPath();
+                        const steps = 16;
+                        const maxS = Math.floor(steps * p);
+                        for (let s = 0; s <= maxS; s++) {
+                            const t = s / steps;
+                            const u = 1 - t;
+                            const x = u * u * r.x0 + 2 * u * t * r.cx + t * t * r.x1;
+                            const y = u * u * r.y0 + 2 * u * t * r.cy + t * t * r.y1;
+                            if (s === 0) fctx.moveTo(x, y); else fctx.lineTo(x, y);
+                        }
+                        fctx.stroke();
+                    }
+                }
+
+                // Ground impact shockwave ripples
+                for (let i = fxRipples.length - 1; i >= 0; i--) {
+                    const rp = fxRipples[i];
+                    if (elapsed < rp.delay) continue;
+                    rp.life += dt;
+                    if (rp.life >= rp.maxLife) {
+                        fxRipples.splice(i, 1);
+                        continue;
+                    }
+                    const t = rp.life / rp.maxLife;
+                    const e = easeOutCubic(t);
+                    const rx = 12 + e * Math.min(vw * 0.48, 340);
+                    const ry = 4 + e * 38;
+                    const a = (1 - t) * 0.72;
+                    fctx.strokeStyle = `hsla(${rp.hue}, 95%, 80%, ${a})`;
+                    fctx.lineWidth = 2.2 * (1 - t * 0.7);
+                    fctx.beginPath();
+                    fctx.ellipse(rp.x, rp.y, rx, ry, 0, 0, Math.PI * 2);
+                    fctx.stroke();
+                }
+
+                // Traveling energy pulses racing to each tulip root node
+                for (let i = 0; i < fxPulses.length; i++) {
+                    const pl = fxPulses[i];
+                    const t = clamp(elapsed / pl.dur, 0, 1);
+                    if (t < 1) {
+                        const liveBaseX = getTulipAnchor(pl.idx).bx;
+                        pl.x1 = liveBaseX;
+                        const x = lerp(pl.x0, pl.x1, easeInOutCubic(t));
+                        const g = fctx.createRadialGradient(x, pl.y, 0, x, pl.y, 26);
+                        g.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+                        g.addColorStop(0.35, 'rgba(130, 248, 255, 0.72)');
+                        g.addColorStop(0.7, 'rgba(255, 165, 215, 0.25)');
+                        g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                        fctx.fillStyle = g;
+                        fctx.beginPath();
+                        fctx.arc(x, pl.y, 26, 0, Math.PI * 2);
+                        fctx.fill();
+                    } else if (!pl.arrived) {
+                        pl.arrived = true;
+                        tulipStates[pl.idx].auraHit = true;
+                        // Sprout ignition burst right at the tulip base!
+                        spawnBurstSpores(pl.x1, pl.y, 22, 24, 115, [155, 190, 330, 48], true);
+                    }
+                }
+
+                // Vertical soft sprout node glow at each tulip base during stem emergence
+                tulipConfigs.forEach((cfg, idx) => {
+                    const st = tulipStates[idx];
+                    if (!st.auraHit) return;
+                    const age = elapsed - cfg.stemDelay;
+                    const auraAlpha = age < 0 ? 0 : age < 1.2 ? Math.sin(clamp(age / 1.2, 0, 1) * Math.PI) : 0;
+                    if (auraAlpha > 0.01) {
+                        const anc = getTulipAnchor(idx);
+                        const g = fctx.createRadialGradient(anc.bx, groundYGlobal, 0, anc.bx, groundYGlobal, 68);
+                        g.addColorStop(0, `rgba(220, 255, 245, ${0.72 * auraAlpha})`);
+                        g.addColorStop(0.4, `rgba(110, 245, 200, ${0.34 * auraAlpha})`);
+                        g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                        fctx.fillStyle = g;
+                        fctx.beginPath();
+                        fctx.arc(anc.bx, groundYGlobal, 68, 0, Math.PI * 2);
+                        fctx.fill();
+                    }
+                });
+
+                // Rising spores & bloom ignition particles
+                for (let i = fxSpores.length - 1; i >= 0; i--) {
+                    const p = fxSpores[i];
+                    p.life += dt;
+                    if (p.life >= p.maxLife) {
+                        fxSpores.splice(i, 1);
+                        continue;
+                    }
+                    p.vx *= p.drag;
+                    p.vy = p.vy * p.drag + p.gravity * dt;
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                    const a = (1 - p.life / p.maxLife);
+                    const g = fctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 3.0);
+                    g.addColorStop(0, `hsla(${p.hue}, 100%, 88%, ${a * 0.95})`);
+                    g.addColorStop(0.45, `hsla(${p.hue}, 95%, 68%, ${a * 0.45})`);
+                    g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    fctx.fillStyle = g;
+                    fctx.beginPath();
+                    fctx.arc(p.x, p.y, p.size * 3.0, 0, Math.PI * 2);
+                    fctx.fill();
+                }
+
+                fctx.restore();
+            }
+
+            let cam = null;
+            const rnd = (a, b) => a + Math.random() * (b - a);
+            const blades = Array.from({ length: 340 }, (_, i) => ({ u: rnd(-0.1, 1.1), h: rnd(0.042, 0.135), lean: rnd(-0.03, 0.03), front: i % 3 === 0, hue: rnd(105, 150), t: rnd(0, 1.8), y: rnd(0, 26) }));
+            const blooms = Array.from({ length: 60 }, (_, i) => ({ u: rnd(-0.05, 1.05), h: rnd(0.035, 0.115), r: rnd(4.2, 9.5), front: i % 3 === 0, hue: [330, 350, 48, 275, 15, 205][i % 6], t: rnd(1, 4), y: rnd(0, 22), p: rnd(0, 7) }));
+            function drawGarden(front, el, time) {
+                if (el <= 0) return;
+                const unit = Math.min(vw, vh), ground = vh - 28;
+                mctx.save();
+                mctx.lineCap = 'round';
+                blades.forEach(b => {
+                    if (b.front !== front) return;
+                    const g = easeInOutCubic((el - b.t) / 3);
+                    if (g <= 0.01) return;
+                    const x = b.u * vw, y = ground + b.y, h = b.h * unit * g * (front ? 0.7 : 1.15);
+                    const tip = x + b.lean * unit + Math.sin(time * 0.9 + b.u * 9) * 4 * g;
+                    mctx.strokeStyle = `hsla(${b.hue}, 60%, ${front ? 38 : 24}%, 0.9)`;
+                    mctx.lineWidth = front ? 2.4 : 1.8;
+                    mctx.beginPath();
+                    mctx.moveTo(x, y);
+                    mctx.quadraticCurveTo(x, y - h * 0.6, tip, y - h);
+                    mctx.stroke();
+                });
+                blooms.forEach(f => {
+                    if (f.front !== front) return;
+                    const g = easeInOutCubic((el - f.t) / 3.5);
+                    if (g <= 0.01) return;
+                    const x = f.u * vw, y = ground + f.y, h = f.h * unit * g;
+                    const tx = x + Math.sin(time * 0.8 + f.p) * 4 * g, ty = y - h;
+                    mctx.strokeStyle = 'hsla(130, 55%, 36%, 0.9)';
+                    mctx.lineWidth = 1.4;
+                    mctx.beginPath();
+                    mctx.moveTo(x, y);
+                    mctx.quadraticCurveTo(x, y - h * 0.5, tx, ty);
+                    mctx.stroke();
+                    const r = f.r * easeInOutCubic((el - f.t - 1.5) / 3);
+                    if (r <= 0.3) return;
+                    mctx.fillStyle = `hsl(${f.hue}, 90%, ${front ? 70 : 58}%)`;
+                    mctx.beginPath();
+                    for (let k = 0; k < 5; k++) {
+                        const a = k * 1.2566 + f.p;
+                        const px = tx + Math.cos(a) * r * 0.75, py = ty + Math.sin(a) * r * 0.75;
+                        mctx.moveTo(px + r * 0.6, py);
+                        mctx.arc(px, py, r * 0.6, 0, Math.PI * 2);
+                    }
+                    mctx.fill();
+                    mctx.fillStyle = '#ffe9a0';
+                    mctx.beginPath();
+                    mctx.arc(tx, ty, r * 0.4, 0, Math.PI * 2);
+                    mctx.fill();
+                });
+                mctx.restore();
+            }
+
+            // ---------- MAIN 60FPS RENDER LOOP ----------
+            let lastTs = performance.now();
+            function render(ts) {
+                const dt = Math.min(0.05, (ts - lastTs) / 1000);
+                lastTs = ts;
+                const time = ts / 1000;
+
+                // Smooth interactive pointer tilt
+                ptrX = lerp(ptrX, targetPtrX, Math.min(1, dt * 4.5));
+                ptrY = lerp(ptrY, targetPtrY, Math.min(1, dt * 4.5));
+
+                mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                mctx.clearRect(0, 0, vw, vh);
+
+                let introElapsed = 0;
+                if (introActive) {
+                    introElapsed = (ts - introStartTime) / 1000;
+                    // Update staggered stem, mesh wireframe, petal unfold & stamen ignition
+                    for (let i = 0; i < tulipConfigs.length; i++) {
+                        const cfg = tulipConfigs[i];
+                        const st = tulipStates[i];
+                        const c = introElapsed, d = cfg.stemDelay;
+                        const phase = (start, dur) => easeInOutCubic((c - start) / dur);
+                        st.stemProg = phase(d, 5);
+                        st.meshProg = phase(3 + d, 2.5);
+                        st.openProg = phase(17.5 + d * 0.5, 6.5);
+                        st.stamenProg = phase(19, 5);
+                    }
+                    butterflyReveal = easeInOutCubic((introElapsed - 6) / 2);
+
+                    // cinematic camera: bloom tip, then butterfly, then pull back
+                    const k = (start, dur) => easeInOutCubic((introElapsed - start) / dur);
+                    const downK = k(9.5, 3.8), riseK = k(13, 4.2), flyK = k(25, 3.2), outK = k(30, 4.2);
+                    const push = k(17, 7.8);
+                    
+                    const hero = tulipStates[1], bf = butterflies[0];
+                    const lowX = lerp(hero.lastTip.x, hero.lastBase.x, 0.8), lowY = lerp(hero.lastTip.y, hero.lastBase.y, 0.8);
+                    const budY = hero.lastTip.y - hero.size * 0.55;
+                    let fx = lerp(lerp(vw / 2, lowX, downK), hero.lastTip.x, riseK);
+                    let fy = lerp(lerp(vh / 2, lowY, downK), budY, riseK);
+                    
+                    fy -= push * hero.size * 0.08;
+                    fx = lerp(lerp(fx, bf.x, flyK), vw / 2, outK);
+                    fy = lerp(lerp(fy, bf.y, flyK), vh / 2, outK);
+                    const z = lerp(1 + 0.9 * downK + 0.8 * riseK + 0.3 * push + 0.5 * flyK, 1, outK);
+                    const ease = 1 - Math.exp(-dt * 3);
+                    if (!cam) cam = { x: vw / 2, y: vh / 2, z: 1 };
+                    cam.x += (fx - cam.x) * ease;
+                    cam.y += (fy - cam.y) * ease;
+                    cam.z += (z - cam.z) * ease;
+                    cam.y = Math.min(cam.y, vh - 28 - (vh / 2 - 28) / cam.z);
+                    mctx.translate(vw / 2, vh / 2);
+                    
+                    mctx.scale(cam.z, cam.z);
+                    mctx.translate(-cam.x, -cam.y);
+                    if (introElapsed > 3.2) document.querySelector('.title').style.opacity = z > 1.05 ? '0' : '1';
+                }
+
+                drawGarden(false, introElapsed, time);
+                // Draw all 3 luminous 3D mesh stems and blooms
+                for (let i = 0; i < tulipConfigs.length; i++) {
+                    const anchor = getTulipAnchor(i);
+                    drawMeshStem(anchor, tulipConfigs[i], tulipStates[i], time);
+                }
+                tulipStates.forEach((st, i) => (st.sides || []).forEach(side => {
+                    if (side.g <= 0.01) return;
+                    const cfg = tulipConfigs[i];
+                    draw3DMeshTulip(getTulipAnchor(i), { ...cfg, side: true, bloomScale: cfg.bloomScale * 0.52 },
+                        { lastTip: side.tip, meshProg: st.meshProg * side.g, openProg: st.openProg, stamenProg: 0 }, time);
+                }));
+                for (let i = 0; i < tulipConfigs.length; i++) {
+                    const anchor = getTulipAnchor(i);
+                    draw3DMeshTulip(anchor, tulipConfigs[i], tulipStates[i], time);
+                }
+
+                // Draw glowing small blue/cyan butterflies
+                drawGarden(true, introElapsed, time);
+                updateAndDrawButterflies(time, dt);
+
+                // Draw intro energy roots, ripples, pulses & pollen spores
+                drawIntroFX(introElapsed, dt);
+
+                const film = easeInOutCubic((introElapsed - 15.5) / 2.5) * (1 - easeInOutCubic((introElapsed - 25) / 2.5));
+                if (film > 0.001) {
+                    const far = Math.hypot(vw, vh) / 2, bar = vh * 0.075 * film;
+                    const v = fctx.createRadialGradient(vw / 2, vh / 2, far * 0.3, vw / 2, vh / 2, far);
+                    v.addColorStop(0, 'rgba(0,0,0,0)');
+                    v.addColorStop(1, `rgba(0,0,0,${0.72 * film})`);
+                    fctx.fillStyle = v;
+                    fctx.fillRect(0, 0, vw, vh);
+                    fctx.fillStyle = '#000';
+                    fctx.fillRect(0, 0, vw, bar);
+                    fctx.fillRect(0, vh - bar, vw, bar);
+                }
+
+                requestAnimationFrame(render);
+            }
+            requestAnimationFrame(render);
+
+            // ---------- SEED ARRIVAL, ROOT GLOW, BUTTON, DUST, & THANK YOU ----------
             const overlay = document.createElement('div');
             overlay.className = 'arrival-overlay';
             document.body.appendChild(overlay);
+            overlayRef = overlay;
+
             const seed = document.createElement('div');
             seed.className = 'arrival-seed';
             overlay.appendChild(seed);
+
             const flowersContainer = document.querySelector('.flowers');
+            flowersRef = flowersContainer;
+
             const centerX = window.innerWidth / 2;
             seed.style.opacity = '0';
             seed.style.left = `${centerX - 10}px`;
-            seed.style.top = `${window.innerHeight/2 - 10}px`;
+            seed.style.top = `${window.innerHeight / 2 - 10}px`;
             seed.style.width = '20px';
             seed.style.height = '20px';
+
+            document.querySelector('.title').style.opacity = '0';
+            document.querySelector('.flowers').style.opacity = '0';
+            document.querySelector('.instruction').style.opacity = '0';
 
             setTimeout(() => {
                 seed.style.opacity = '1';
@@ -1269,37 +2589,64 @@
                 setTimeout(() => {
                     seed.classList.remove('pop');
                     let startFall = null;
-                    const fallDuration = 1300;
+                    const fallDuration = 1250;
                     const startSize = 20;
                     const endSize = 5;
                     const finalGroundY = window.innerHeight - 28;
+                    groundYGlobal = finalGroundY;
 
                     function fallAndShrink(timestamp) {
                         if (!startFall) startFall = timestamp;
                         const elapsed = timestamp - startFall;
-                        let progress = Math.min(1, elapsed / fallDuration);
+                        const progress = Math.min(1, elapsed / fallDuration);
                         const easeOut = 1 - Math.pow(1 - progress, 3);
                         const currentY = (window.innerHeight / 2) + (finalGroundY - window.innerHeight / 2) * easeOut;
                         const currentSize = startSize - (startSize - endSize) * easeOut;
-                        seed.style.top = `${currentY - currentSize/2}px`;
+                        seed.style.top = `${currentY - currentSize / 2}px`;
                         seed.style.width = `${currentSize}px`;
                         seed.style.height = `${currentSize}px`;
-                        const glowIntensity = 1 - easeOut * 0.4;
+                        const glowIntensity = 1 - easeOut * 0.35;
                         seed.style.boxShadow =
-                            `0 0 ${22 * glowIntensity}px ${8 * glowIntensity}px #ffe0f0, 0 0 12px 3px #ffaacc`;
+                            `0 0 ${24 * glowIntensity}px ${9 * glowIntensity}px #ffe0f0, 0 0 14px 4px #ffaacc`;
+
+                        // Subtle falling comet trail sparkles behind seed
+                        if (Math.random() < 0.55) {
+                            fxSpores.push({
+                                x: centerX + (Math.random() - 0.5) * 8,
+                                y: currentY,
+                                vx: (Math.random() - 0.5) * 20,
+                                vy: -18 - Math.random() * 25,
+                                drag: 0.96,
+                                gravity: 15,
+                                size: 0.9 + Math.random() * 1.6,
+                                life: 0,
+                                maxLife: 0.55 + Math.random() * 0.45,
+                                hue: Math.random() < 0.5 ? 330 : 192
+                            });
+                        }
+
                         if (progress < 1) {
                             requestAnimationFrame(fallAndShrink);
                         } else {
                             seed.remove();
-                            createPermanentSoilLineAndBloom(finalGroundY);
                             flowersContainer.style.bottom = `${window.innerHeight - finalGroundY}px`;
+                            beginEnhancedBloomSequence(finalGroundY);
                         }
                     }
                     requestAnimationFrame(fallAndShrink);
-                }, 900);
-            }, 1000);
+                }, 780);
+            }, 900);
 
-            function createPermanentSoilLineAndBloom(groundYPos) {
+            function beginEnhancedBloomSequence(groundYPos) {
+                const cx = window.innerWidth / 2;
+                groundYGlobal = groundYPos;
+
+                // Start the luminous root expansion & 3D mesh tulip growth sequence
+                introActive = true;
+                introStartTime = performance.now();
+                flowersContainer.classList.add('cycle');
+
+                // Expanding glowing soil horizon line (enhanced original element)
                 const leftLine = document.createElement('div');
                 leftLine.className = 'soil-line left-line';
                 const rightLine = document.createElement('div');
@@ -1310,6 +2657,8 @@
                 rightLine.style.width = '0px';
                 document.body.appendChild(leftLine);
                 document.body.appendChild(rightLine);
+                soilLineLeft = leftLine;
+                soilLineRight = rightLine;
                 getComputedStyle(leftLine).width;
                 getComputedStyle(rightLine).width;
                 const leftMax = window.innerWidth / 2;
@@ -1317,69 +2666,53 @@
                 leftLine.style.width = `${leftMax}px`;
                 rightLine.style.width = `${rightMax}px`;
 
-                let soilExpanded = false;
-                const onSoilEnd = () => {
-                    if (soilExpanded) return;
-                    soilExpanded = true;
-                    flowersContainer.style.opacity = '1';
-                    setTimeout(() => {
-                        document.querySelector('.title').style.opacity = '1';
-                        document.querySelector('.instruction').style.opacity = '1';
-                        setTimeout(() => {
-                            overlay.style.opacity = '0';
-                            setTimeout(() => { if (overlay.parentNode) overlay.remove(); }, 1500);
-                        }, 300);
-                    }, 600);
+                // Gently fade out the black arrival overlay so night sky, stars & fireflies reveal behind the rising 3D stems
+                setTimeout(() => {
+                    overlay.style.opacity = '0';
+                    setTimeout(() => { if (overlay.parentNode) overlay.remove(); }, 1500);
+                }, 260);
 
-                    // root glows + remove soil line
+                // Reveal original grass, extra stems, leaves & floating lights as the 3D stems grow upward
+                setTimeout(() => {
+                    flowersContainer.style.opacity = '1';
+                }, 850);
+
+                // Smoothly dissolve soil lines once roots awaken
+                setTimeout(() => {
+                    if (soilLineLeft) soilLineLeft.style.opacity = '0';
+                    if (soilLineRight) soilLineRight.style.opacity = '0';
                     setTimeout(() => {
-                        addGreenRootGlowToFlowers();
-                        const soilLines = document.querySelectorAll('.soil-line');
-                        soilLines.forEach(line => {
+                        document.querySelectorAll('.soil-line').forEach(line => {
                             if (line.parentNode) line.remove();
                         });
+                    }, 1150);
+                }, 2650);
 
-                        // === SHOW "MAKE A WISH" BUTTON ===
-                        showWishButton();
-
-                        // === THANK YOU MESSAGE AFTER 8 SECONDS ===
-                        setTimeout(() => {
-                            const tyOverlay = document.getElementById('thankyouOverlay');
-                            if (tyOverlay) {
-                                tyOverlay.classList.add('visible');
-
-                                setTimeout(() => {
-                                    if (window.parent !== window) {
-                                        window.parent.postMessage({ type: 'finale:portrait' }, '*');
-                                    } else {
-                                        window.location.href = 'portrait_loop.html';
-                                    }
-                                }, 3500);
-                            }
-                        }, 8000); // 8 seconds from soil line completion
-
-                    }, 650);
-                };
-
-                let transitionFinished = false;
-                const onTransitionEnd = (e) => {
-                    if (e.target === leftLine || e.target === rightLine) {
-                        if (!transitionFinished) {
-                            transitionFinished = true;
-                            leftLine.removeEventListener('transitionend', onTransitionEnd);
-                            rightLine.removeEventListener('transitionend', onTransitionEnd);
-                            onSoilEnd();
-                        }
-                    }
-                };
-                leftLine.addEventListener('transitionend', onTransitionEnd);
-                rightLine.addEventListener('transitionend', onTransitionEnd);
+                // Reveal title, green root glows, and Make a Wish button once the 3D mesh tulips & butterflies bloom
                 setTimeout(() => {
-                    if (!transitionFinished) {
-                        transitionFinished = true;
-                        onSoilEnd();
-                    }
-                }, 1400);
+                    addGreenRootGlowToFlowers();
+                    document.querySelector('.title').style.opacity = '1';
+                    document.querySelector('.instruction').style.opacity = '1';
+
+                    // === SHOW "MAKE A WISH" BUTTON ===
+                    showWishButton();
+
+                    // === THANK YOU MESSAGE AFTER 8 SECONDS ===
+                    setTimeout(() => {
+                        const tyOverlay = document.getElementById('thankyouOverlay');
+                        if (tyOverlay) {
+                            tyOverlay.classList.add('visible');
+
+                            setTimeout(() => {
+                                if (window.parent !== window) {
+                                    window.parent.postMessage({ type: 'finale:portrait' }, '*');
+                                } else {
+                                    window.location.href = 'portrait_loop.html';
+                                }
+                            }, 3500);
+                        }
+                    }, 34000);
+                }, 3150);
             }
 
             function addGreenRootGlowToFlowers() {
@@ -1403,22 +2736,17 @@
                 const wrapper = document.getElementById('wishButtonWrapper');
                 const btn = document.getElementById('wishButton');
 
-                // Show with a small delay for dramatic effect
                 setTimeout(() => {
                     wrapper.classList.add('visible');
 
-                    // Click handler: make a wish! (with extra sparkle)
                     btn.addEventListener('click', function(e) {
                         e.preventDefault();
-                        // burst of extra sparkle on click
                         const rect = this.getBoundingClientRect();
                         const cx = rect.left + rect.width / 2;
                         const cy = rect.top + rect.height / 2;
                         spawnDustBurst(cx, cy, 50, true);
-                        // still remove the button after 3.5s from appearance
                     });
 
-                    // Auto-remove after 3.5 seconds with dust
                     setTimeout(() => {
                         removeButtonWithDust(wrapper);
                     }, 3500);
@@ -1428,26 +2756,23 @@
 
             function removeButtonWithDust(wrapper) {
                 if (!wrapper) return;
-                // Get button position for dust origin
                 const btn = document.getElementById('wishButton');
                 const rect = btn ? btn.getBoundingClientRect() : null;
                 const cx = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
                 const cy = rect ? rect.top + rect.height / 2 : window.innerHeight / 2;
 
-                // Fade out the button
                 wrapper.classList.remove('visible');
                 wrapper.classList.add('fade-out');
 
-                // Spawn glowing dust particles
                 spawnDustBurst(cx, cy, 70, false);
 
-                // Remove wrapper after animation
                 setTimeout(() => {
                     if (wrapper.parentNode) wrapper.remove();
                 }, 3500);
             }
 
             function spawnDustBurst(cx, cy, count, isClickBurst) {
+                return;
                 const colors = ['gold', 'pink', 'purple', 'white'];
                 const particleCount = count || 60;
 
@@ -1455,21 +2780,18 @@
                     const particle = document.createElement('div');
                     particle.className = 'dust-particle';
 
-                    // Random size
                     const size = isClickBurst ?
                         4 + Math.random() * 10 :
                         3 + Math.random() * 12;
 
-                    // Random direction
                     const angle = Math.random() * Math.PI * 2;
                     const distance = isClickBurst ?
                         80 + Math.random() * 220 :
                         60 + Math.random() * 300;
 
                     const dx = Math.cos(angle) * distance;
-                    const dy = Math.sin(angle) * distance - 30; // slight upward bias
+                    const dy = Math.sin(angle) * distance - 30;
 
-                    // Random color class
                     const colorClass = colors[Math.floor(Math.random() * colors.length)];
                     particle.classList.add(colorClass);
 
@@ -1480,30 +2802,17 @@
                     particle.style.setProperty('--dx', dx + 'px');
                     particle.style.setProperty('--dy', dy + 'px');
 
-                    // Random animation duration for variety
                     const duration = 2.0 + Math.random() * 1.8;
                     particle.style.animationDuration = duration + 's';
-
-                    // Random delay
                     particle.style.animationDelay = (Math.random() * 0.4) + 's';
 
                     document.body.appendChild(particle);
 
-                    // Remove particle after animation completes
                     setTimeout(() => {
                         if (particle.parentNode) particle.remove();
                     }, (duration + 0.5) * 1000);
                 }
             }
-
-            document.querySelector('.title').style.opacity = '0';
-            document.querySelector('.flowers').style.opacity = '0';
-            document.querySelector('.instruction').style.opacity = '0';
-
-            window.addEventListener('resize', () => {
-                const existingGlows = document.querySelectorAll('.root-glow');
-                if (existingGlows.length === 0) return;
-            });
         })();
     </script>
 </body>
