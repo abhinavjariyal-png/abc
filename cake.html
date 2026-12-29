@@ -964,6 +964,23 @@
         }
         .blow-button-wrapper { margin-top: 2mm; } /* phone and PC */
         .blow-button:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+    
+        /* TWINKLING STARS */
+        .stars { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+        body > .stars { position: fixed; z-index: 0; }
+        .stars i {
+            position: absolute;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 0 6px 1px rgba(255, 240, 200, 0.8);
+            animation: twinkle ease-in-out infinite;
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.15; transform: scale(0.6); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+        .music-prompt-content { position: relative; z-index: 1; }
+        @media (prefers-reduced-motion: reduce) { .stars i { animation: none; opacity: 0.6; } }
     </style>
 </head>
 <body>
@@ -1238,7 +1255,7 @@
                         if (window.parent !== window) {
                             window.parent.postMessage({ type: 'finale:garden' }, '*');
                         } else {
-                            window.location.href = "msg.html";
+                            window.openGarden();
                         }
                     }, 1000);
                 }, 2800);
@@ -1353,6 +1370,10 @@
             blowSound.load();
 
             musicStartButton.addEventListener('click', function() {
+                // Unlock the garden music during this tap, so it can start by itself later
+                gardenMusic.muted = true;
+                gardenMusic.play().then(() => { gardenMusic.pause(); gardenMusic.currentTime = 0; gardenMusic.muted = false; }).catch(() => {});
+
                 musicStartButton.disabled = true;
                 musicError.textContent = '';
 
@@ -1383,5 +1404,116 @@
 
         })();
     </script>
+<script id="letter-sounds">
+/* typing clicks for the letter, and a power-down sound as the screen closes */
+(function() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    let ac, noise;
+    function ready() {
+        if (!ac) {
+            ac = new AC();
+            noise = ac.createBuffer(1, ac.sampleRate * 0.03, ac.sampleRate);
+            const d = noise.getChannelData(0);
+            for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 4);
+        }
+        if (ac.state === 'suspended') ac.resume();
+    }
+    // browsers only allow sound after a tap or key press
+    ['pointerdown', 'click', 'keydown'].forEach(e => addEventListener(e, ready, true));
+
+    function typeClick() {
+        if (!ac) return;
+        const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+        s.buffer = noise;
+        s.playbackRate.value = 0.85 + Math.random() * 0.3;
+        f.type = 'bandpass';
+        f.frequency.value = 1400;
+        f.Q.value = 0.8;
+        g.gain.value = 0.25;
+        s.connect(f); f.connect(g); g.connect(ac.destination);
+        s.start();
+    }
+
+    function shutDown() {
+        if (!ac) return;
+        const t = ac.currentTime;
+        [['triangle', 450, 0.04], ['sine', 300, 0.14]].forEach(([type, hz, vol]) => {
+            const o = ac.createOscillator(), g = ac.createGain();
+            o.type = type;
+            o.frequency.setValueAtTime(hz, t);
+            o.frequency.exponentialRampToValueAtTime(30, t + 0.9);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(vol, t + 0.08);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.95);
+            o.connect(g); g.connect(ac.destination);
+            o.start(t); o.stop(t + 0.95);
+        });
+    }
+
+    new MutationObserver(changes => {
+        changes.forEach(c => c.addedNodes.forEach(n => {
+            if (n.nodeType === 3 && n.textContent.trim()) typeClick();
+        }));
+    }).observe(document.getElementById('messageText'), { childList: true });
+
+    let closed = false;
+    new MutationObserver(() => {
+        if (!closed && document.body.classList.contains('shutter-close')) {
+            closed = true;
+            shutDown();
+        }
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+})();
+</script>
+    <script>
+        // Stars behind the page, the black screen and the start prompt
+        [document.body, document.getElementById('blackScreen'), document.getElementById('musicPrompt')].forEach(function (host) {
+            if (!host) return;
+            const layer = document.createElement('div');
+            layer.className = 'stars';
+            layer.setAttribute('aria-hidden', 'true');
+            for (let n = 0; n < 90; n++) {
+                const star = document.createElement('i');
+                const size = Math.random() * 2 + 1;
+                star.style.cssText = 'left:' + Math.random() * 100 + '%;top:' + Math.random() * 100 + '%;width:' + size + 'px;height:' + size + 'px;animation-duration:' + (1.5 + Math.random() * 3) + 's;animation-delay:-' + Math.random() * 4 + 's';
+                layer.appendChild(star);
+            }
+            host.prepend(layer);
+        });
+    </script>
+<audio id="gardenMusic" src="music.mp3" preload="auto"></audio>
+<script>
+// The garden opens inside this page, so the sound permission from the start tap is kept
+(function () {
+    const music = document.getElementById('gardenMusic');
+    let frame;
+    window.openGarden = function () {
+        frame = document.createElement('iframe');
+        frame.allow = 'autoplay';
+        frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;background:#000;z-index:100000';
+        frame.onload = function () {
+            frame.onload = null;
+            music.muted = false;
+            music.currentTime = 0;
+            music.play().catch(() => {});
+        };
+        frame.src = 'msg.html';
+        document.body.appendChild(frame);
+    };
+    addEventListener('message', function (e) {
+        if (!frame || e.source !== frame.contentWindow || !e.data) return;
+        if (e.data.type === 'music:fade') {
+            const from = music.volume, start = performance.now();
+            const timer = setInterval(() => {
+                const left = 1 - (performance.now() - start) / 4000;
+                music.volume = Math.max(0, from * left);
+                if (left <= 0) { clearInterval(timer); music.pause(); }
+            }, 50);
+        }
+        if (e.data.type === 'finale:portrait') frame.src = 'portrait_loop.html';
+    });
+})();
+</script>
 </body>
 </html>

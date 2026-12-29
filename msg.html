@@ -2542,19 +2542,6 @@
                 // Draw intro energy roots, ripples, pulses & pollen spores
                 drawIntroFX(introElapsed, dt);
 
-                const film = easeInOutCubic((introElapsed - 15.5) / 2.5) * (1 - easeInOutCubic((introElapsed - 25) / 2.5));
-                if (film > 0.001) {
-                    const far = Math.hypot(vw, vh) / 2, bar = vh * 0.075 * film;
-                    const v = fctx.createRadialGradient(vw / 2, vh / 2, far * 0.3, vw / 2, vh / 2, far);
-                    v.addColorStop(0, 'rgba(0,0,0,0)');
-                    v.addColorStop(1, `rgba(0,0,0,${0.72 * film})`);
-                    fctx.fillStyle = v;
-                    fctx.fillRect(0, 0, vw, vh);
-                    fctx.fillStyle = '#000';
-                    fctx.fillRect(0, 0, vw, bar);
-                    fctx.fillRect(0, vh - bar, vw, bar);
-                }
-
                 requestAnimationFrame(render);
             }
             requestAnimationFrame(render);
@@ -2629,6 +2616,7 @@
                             requestAnimationFrame(fallAndShrink);
                         } else {
                             seed.remove();
+                            if (window.startMusic) window.startMusic();
                             flowersContainer.style.bottom = `${window.innerHeight - finalGroundY}px`;
                             beginEnhancedBloomSequence(finalGroundY);
                         }
@@ -2702,6 +2690,7 @@
                         const tyOverlay = document.getElementById('thankyouOverlay');
                         if (tyOverlay) {
                             tyOverlay.classList.add('visible');
+                            if (window.fadeOutMusic) window.fadeOutMusic(4);
 
                             setTimeout(() => {
                                 if (window.parent !== window) {
@@ -2709,7 +2698,7 @@
                                 } else {
                                     window.location.href = 'portrait_loop.html';
                                 }
-                            }, 3500);
+                            }, 4200);
                         }
                     }, 34000);
                 }, 3150);
@@ -2815,5 +2804,29 @@
             }
         })();
     </script>
+<audio id="bgMusic" src="music.mp3" preload="auto"></audio>
+<script>
+// Music starts when the seed touches the ground and fades out with the thank you message
+(function () {
+    const music = document.getElementById('bgMusic');
+    let landed = false, ended = false;
+    function play() {
+        if (!landed || ended || !music.paused) return;
+        // If the browser blocks autoplay, the next tap or key press starts it
+        music.play().catch(() => {});
+    }
+    ['pointerup', 'touchend', 'click', 'keydown'].forEach(type => addEventListener(type, play, true));
+    window.startMusic = function () { landed = true; play(); };
+    window.fadeOutMusic = function (seconds) {
+        ended = true;
+        const from = music.volume, start = performance.now();
+        const timer = setInterval(() => {
+            const left = 1 - (performance.now() - start) / (seconds * 1000);
+            music.volume = Math.max(0, from * left);
+            if (left <= 0) { clearInterval(timer); music.pause(); }
+        }, 50);
+    };
+})();
+</script>
 </body>
 </html>

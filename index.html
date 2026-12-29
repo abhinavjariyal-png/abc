@@ -570,6 +570,7 @@ body{background:radial-gradient(ellipse at 18% 18%,rgba(90,65,120,.22),transpare
 </style>
 <style id="no-tip">.letter{overflow:hidden}.flap{transition:opacity .9s ease}.letter.opening .flap{transform:none;opacity:0}</style>
 <style id="date-hl">.date{display:inline-block;font-size:clamp(1rem,4.6vw,1.45rem);font-weight:700;color:#e9e4ff;padding:12px 22px 12px 30px;border:1px solid rgba(169,155,255,.6);border-radius:40px;background:linear-gradient(135deg,rgba(5,6,20,.85),rgba(25,35,90,.7));text-shadow:0 0 12px rgba(150,130,255,.8);animation:rise 1.8s .2s backwards,dateGlow 3.6s 2s ease-in-out infinite}.title{margin-top:0}@keyframes dateGlow{0%,100%{box-shadow:0 0 12px rgba(120,110,230,.25)}50%{box-shadow:0 0 28px rgba(130,140,255,.55)}}@media(max-width:400px){.date{letter-spacing:3px;padding:10px 16px 10px 19px}}@media(prefers-reduced-motion:reduce){.date{animation:none}}</style>
+<style id="centre-msg">#msg1,#msg2,#msg3{top:50%!important;left:50%!important;margin:0;width:88%;text-align:center}</style>
 </head>
 <body>
 
@@ -838,6 +839,35 @@ addEventListener('pageshow',function(e){
   if(!e.persisted)return;going=false;document.body.classList.remove('leaving-page');
   document.querySelectorAll('.veil.out').forEach(function(v){v.remove()});
 });
+})();
+</script>
+<script id="swoosh-js">
+/* one sound only: a swoosh each time the stars rush forward */
+(function(){
+var AC=window.AudioContext||window.webkitAudioContext;
+if(!AC||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var ac,buf;
+function swoosh(delay){
+  if(!ac){
+    ac=new AC();buf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);
+    var d=buf.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  }
+  ac.resume();
+  var t=ac.currentTime+delay,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+  s.buffer=buf;f.type='bandpass';f.Q.value=1.4;
+  f.frequency.setValueAtTime(200,t);f.frequency.exponentialRampToValueAtTime(3000,t+.7);f.frequency.exponentialRampToValueAtTime(300,t+1.5);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.6,t+.6);g.gain.exponentialRampToValueAtTime(.0001,t+1.5);
+  s.connect(f);f.connect(g);g.connect(ac.destination);s.start(t);s.stop(t+1.6);
+}
+function hook(name,delay){
+  var fn=window[name],done=false;
+  window[name]=function(){if(!done){done=true;swoosh(delay);}return fn.apply(this,arguments);};
+}
+hook('revealSurprise',0);
+hook('openLetter',.9); /* stars rush after the seal breaks */
+hook('yesClicked',0);
+hook('noClicked',0);
+addEventListener('pageshow',function(e){if(e.persisted)location.reload();});
 })();
 </script>
 </body>
